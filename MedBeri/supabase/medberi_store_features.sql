@@ -48,10 +48,13 @@ create table if not exists public.reviews (
   product_rating integer not null check (product_rating between 1 and 5),
   body text not null default '',
   author_name text,
+  store_reply text,
   status text not null default 'pending' check (status in ('pending','published','rejected')),
   created_at timestamptz not null default now(),
   published_at timestamptz
 );
+
+alter table public.reviews add column if not exists store_reply text;
 
 create table if not exists public.review_criteria (
   id uuid primary key default gen_random_uuid(),
