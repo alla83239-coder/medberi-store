@@ -9,6 +9,7 @@ var PRODUCTS=[
 {id:'propolis',name:'Прополис натуральный',cat:'Прополис',desc:'Продукт пчеловодства. Подробности состава и применения уточняйте у продавца.',price:280,img:'assets/products/propolis.jpg',tag:'',weight:'10 г'},
 {id:'gift-cozy',name:'Набор «Уют»',cat:'Подарки',desc:'Мёд, чай и свеча в подарочной упаковке.',price:1290,img:'assets/products/gift-cozy.jpg',tag:'Для подарка',weight:'1 набор'}
 ];
+try{var demoCatalog=JSON.parse(localStorage.getItem('medberi-demo-products')||'null');if(Array.isArray(demoCatalog))PRODUCTS=demoCatalog.filter(function(p){return p.active!==false;});}catch(e){}
 function money(n){return new Intl.NumberFormat('ru-RU').format(n)+' ₽'}
 function readStore(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function saveStore(k,v){localStorage.setItem(k,JSON.stringify(v))}
