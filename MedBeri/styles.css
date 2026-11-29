@@ -156,3 +156,6 @@
 .order-success p{font-size:11px;line-height:1.8;color:#78664e}
 .order-success .btn3d{display:inline-flex;margin-top:12px}
 @media(max-width:620px){.checkout-area{padding:17px}.order-success{padding:28px 17px}.order-success h2{font-size:22px}}
+
+/* Cart layout safety: prevent horizontal page overflow and clipped item cards */
+html,body{max-width:100%;overflow-x:hidden}.cart-list,.cart-item,.cart-summary{min-width:0;max-width:100%}.cart-item{width:100%;grid-template-columns:85px minmax(0,1fr) auto}.cart-item>div{min-width:0;overflow-wrap:anywhere}.cart-item> b{white-space:nowrap}.cart-summary{width:100%}@media(max-width:620px){.cart-item{grid-template-columns:65px minmax(0,1fr) auto}.cart-summary{margin-left:0}}
