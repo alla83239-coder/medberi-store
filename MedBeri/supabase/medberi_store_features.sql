@@ -108,7 +108,7 @@ for insert to authenticated with check (
   and exists (
     select 1 from public.orders o
     join public.order_items oi on oi.order_id = o.id
-    where o.id = order_id and o.user_id = auth.uid() and oi.product_id = product_id
+    where o.id = reviews.order_id and o.user_id = auth.uid() and oi.product_id = reviews.product_id
   )
 );
 
@@ -138,6 +138,18 @@ for insert to authenticated with check (
 drop policy if exists "service ratings admin read" on public.order_service_ratings;
 create policy "service ratings admin read" on public.order_service_ratings
 for select to authenticated using (user_id = auth.uid() or public.is_store_admin());
+
+
+insert into public.products (id,name,category,description,price,image_path,weight,tag,stock,active)
+values
+('souvenir-bee','Вязаная игрушка «Пчёлка»','Сувениры ручной работы','Небольшая вязаная пчёлка ручной работы. Мягкая игрушка-сувенир; размер и состав уточняются.',790,'assets/products/gift-cozy.jpg','1 шт.','Ручная работа',3,true),
+('souvenir-bear','Вязаный медвежонок','Сувениры ручной работы','Авторская вязаная игрушка-медвежонок. Каждый экземпляр может немного отличаться.',890,'assets/products/candle-wax.jpg','1 шт.','Ручная работа',2,true),
+('honey-candy','Медовые конфеты ассорти','Медовые сладости','Ассорти медовых конфет. Демонстрационная карточка; состав и вес уточняются.',350,'assets/products/honey-nuts.jpg','150 г','Новинка',10,true),
+('cream-honey-classic','Крем-мёд классический','Крем-мёд','Крем-мёд с нежной взбитой текстурой. Демонстрационная карточка; фасовка и происхождение уточняются.',490,'assets/products/honey-flower.jpg','250 г','Новинка',8,true),
+('cream-honey-berry','Крем-мёд с ягодами','Крем-мёд','Крем-мёд с ягодным вкусом. Демонстрационная карточка; состав и ягоды необходимо подтвердить у магазина.',590,'assets/products/tea-berry.jpg','250 г','',6,true)
+on conflict (id) do update set
+name=excluded.name,category=excluded.category,description=excluded.description,price=excluded.price,
+image_path=excluded.image_path,weight=excluded.weight,tag=excluded.tag,stock=excluded.stock,active=excluded.active;
 
 -- After the store owner's account has been created and email confirmed,
 -- add that account to admin_users from the SQL Editor:
