@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffaf1">
-<title>Вход и регистрация — МёдБери</title><link rel="stylesheet" href="styles.css?v=20261130-authredirect1">
+<title>Вход и регистрация — МёдБери</title><link rel="stylesheet" href="styles.css?v=20261130-authrecovery2">
 </head>
 <body data-page="auth">
 <div class="announce">НАТУРАЛЬНО • С ДУШОЙ • С ЛЮБОВЬЮ К ДЕТАЛЯМ</div>
@@ -29,6 +29,7 @@
 <label>Email<input type="email" id="login-email" autocomplete="email" required placeholder="name@example.com"></label>
 <label>Пароль<input type="password" id="login-password" autocomplete="current-password" required minlength="6" placeholder="Введите пароль"></label>
 <button class="btn3d auth-submit" type="submit">Войти в кабинет <span>→</span></button>
+<button type="button" id="forgot-password" class="resend-link">Забыли пароль?</button>
 </form>
 <form id="auth-register" class="auth-form" hidden novalidate>
 <label>Ваше имя<input type="text" id="register-name" maxlength="100" autocomplete="name" required placeholder="Как к вам обращаться"></label>
@@ -37,6 +38,7 @@
 <label>Пароль<input type="password" id="register-password" autocomplete="new-password" required minlength="8" placeholder="Не менее 8 символов"></label>
 <button class="btn3d auth-submit" type="submit">Зарегистрироваться <span>→</span></button>
 </form>
+<form id="auth-recovery" class="auth-form" hidden novalidate><label>Новый пароль<input type="password" id="recovery-password" required minlength="8" autocomplete="new-password" placeholder="Не менее 8 символов"></label><button class="btn3d auth-submit" type="submit">Сохранить новый пароль →</button></form>
 <div class="auth-feedback" aria-live="polite">
 <p class="auth-status" id="auth-status">После регистрации мы отправим письмо для подтверждения адреса электронной почты.</p>
 <button type="button" id="resend-confirmation" class="resend-link" hidden>Отправить письмо ещё раз</button>
@@ -46,16 +48,22 @@
 </section>
 </main>
 <footer class="site-footer"><div class="container footer-bottom">© 2026 МёдБери · Лавка натуральных радостей</div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=20261130-authredirect1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=20261130-authrecovery2"></script>
 <script>
 const PUBLIC_ACCOUNT_URL='https://alla83239-coder.github.io/medberi-store/MedBeri/account.html';
 const tabs=[...document.querySelectorAll('[data-auth-tab]')];
 const loginForm=document.getElementById('auth-login'),registerForm=document.getElementById('auth-register');
 const statusEl=document.getElementById('auth-status'),resendBtn=document.getElementById('resend-confirmation');
+const recoveryForm=document.getElementById('auth-recovery');
 let pendingEmail='';
 function setMessage(message,type='info',canResend=false){statusEl.textContent=message;statusEl.dataset.type=type;resendBtn.hidden=!canResend;}
 function switchTab(mode){tabs.forEach(t=>{const active=t.dataset.authTab===mode;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active));});loginForm.hidden=mode!=='login';registerForm.hidden=mode!=='register';document.getElementById('auth-title').textContent=mode==='login'?'С возвращением!':'Создайте свой аккаунт';document.getElementById('auth-subtitle').textContent=mode==='login'?'Войдите, чтобы посмотреть свои заказы и покупки.':'Сохраняйте покупки, отслеживайте заказы и оставляйте отзывы.';setMessage(mode==='login'?'Введите email и пароль для входа.':'После регистрации мы отправим письмо для подтверждения адреса электронной почты.');}
 tabs.forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.authTab)));
+const forgotBtn=document.getElementById('forgot-password');
+forgotBtn.addEventListener('click',async()=>{const db=window.medberiSupabase,email=document.getElementById('login-email').value.trim();if(!db||!email){setMessage('Сначала укажите email в поле выше.','error');return;}setMessage('Отправляем ссылку для сброса пароля…');const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://alla83239-coder.github.io/medberi-store/MedBeri/auth.html'});if(error){setMessage('Не удалось отправить письмо: '+friendlyError(error),'error');return;}setMessage('Письмо для сброса пароля отправлено. Перейдите по ссылке из письма и задайте новый пароль.','success');});
+recoveryForm.addEventListener('submit',async e=>{e.preventDefault();const db=window.medberiSupabase,password=document.getElementById('recovery-password').value;if(!db||password.length<8){setMessage('Пароль должен содержать не менее 8 символов.','error');return;}setMessage('Сохраняем новый пароль…');const {error}=await db.auth.updateUser({password});if(error){setMessage('Не удалось изменить пароль: '+friendlyError(error),'error');return;}setMessage('Пароль изменён. Теперь можно войти в личный кабинет.','success');recoveryForm.hidden=true;loginForm.hidden=false;registerForm.hidden=true;forgotBtn.hidden=false;});
+if(window.medberiSupabase){window.medberiSupabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){loginForm.hidden=true;registerForm.hidden=true;recoveryForm.hidden=false;forgotBtn.hidden=true;document.getElementById('auth-title').textContent='Новый пароль';document.getElementById('auth-subtitle').textContent='Придумайте новый пароль для входа в МёдБери.';setMessage('Введите новый пароль длиной не менее 8 символов.');}});}
+
 function friendlyError(error){const m=(error&&error.message)||'Неизвестная ошибка';if(/Invalid login credentials/i.test(m))return 'Не удалось войти. Проверьте email и пароль. Если вы ещё не подтвердили почту, запросите письмо повторно.';if(/Email not confirmed/i.test(m))return 'Адрес электронной почты ещё не подтверждён. Запросите письмо повторно.';if(/User already registered/i.test(m))return 'Этот email уже зарегистрирован. Попробуйте войти или запросите письмо подтверждения.';return m;}
 loginForm.addEventListener('submit',async e=>{e.preventDefault();const db=window.medberiSupabase;if(!db){setMessage('Сервис авторизации не загрузился. Обновите страницу и попробуйте снова.','error');return;}const email=document.getElementById('login-email').value.trim();setMessage('Проверяем данные…');const {data,error}=await db.auth.signInWithPassword({email,password:document.getElementById('login-password').value});if(error){pendingEmail=email;setMessage(friendlyError(error),'error',/confirm/i.test(error.message));return;}if(data.user){location.href='account.html';}});
 registerForm.addEventListener('submit',async e=>{e.preventDefault();const db=window.medberiSupabase;if(!db){setMessage('Сервис авторизации не загрузился. Обновите страницу и попробуйте снова.','error');return;}const email=document.getElementById('register-email').value.trim();pendingEmail=email;setMessage('Создаём аккаунт…');const redirectTo=PUBLIC_ACCOUNT_URL;const {data,error}=await db.auth.signUp({email,password:document.getElementById('register-password').value,options:{emailRedirectTo:redirectTo,data:{full_name:document.getElementById('register-name').value.trim(),phone:document.getElementById('register-phone').value.trim()}}});if(error){setMessage(friendlyError(error),'error',/already registered/i.test(error.message));return;}if(data.session){setMessage('Аккаунт создан и подтверждён. Открываем личный кабинет…','success');setTimeout(()=>location.href='account.html',900);return;}setMessage('Запрос регистрации принят. Проверьте папки «Входящие», «Спам» и «Промоакции». Если письма нет, нажмите «Отправить письмо ещё раз».','success',true);});
