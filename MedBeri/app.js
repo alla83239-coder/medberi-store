@@ -5,7 +5,7 @@ var PRODUCTS=[
 {id:'honey-nuts',name:'Мёд с орехами',cat:'Мёд',desc:'Мёд и отборные орехи — приятное дополнение к чаепитию. 250 г.',price:520,img:'assets/products/honey-nuts.jpg',tag:'',weight:'250 г'},
 {id:'tea-forest',name:'Чай травяной «Лесной»',cat:'Чай',desc:'Душистый травяной сбор для спокойных вечеров. 50 г.',price:320,img:'assets/products/tea-forest.jpg',tag:'Новинка',weight:'50 г'},
 {id:'tea-berry',name:'Чай «Ягодный вечер»',cat:'Чай',desc:'Ягодно-травяная композиция с ярким ароматом. 70 г.',price:390,img:'assets/products/tea-berry.jpg',tag:'',weight:'70 г'},
-{id:'candle-wax',name:'Свеча из вощины',cat:'Свечи',desc:'Свеча из натурального пчелиного воска, без ароматизаторов и отдушек.',price:450,img:'assets/products/candle-wax.jpg',tag:'Ручная работа',weight:'1 шт.'},
+{id:'candle-wax',name:'Свеча из вощины',cat:'Свечи',desc:'Свеча из натурального пчелиного воска, без ароматизаторов и отдушек.',price:450,img:'https://joygiftlondon.com/cdn/shop/files/crochet-cute-teddy-bear-toy-6961368.webp?v=1762469404',tag:'Ручная работа',weight:'1 шт.'},
 {id:'propolis',name:'Прополис натуральный',cat:'Прополис',desc:'Продукт пчеловодства. Подробности состава и применения уточняйте у продавца.',price:280,img:'assets/products/propolis.jpg',tag:'',weight:'10 г'},
 {id:'gift-cozy',name:'Набор «Уют»',cat:'Подарки',desc:'Мёд, чай и свеча в подарочной упаковке.',price:1290,img:'assets/products/gift-cozy.jpg',tag:'Для подарка',weight:'1 набор'}
 ,
