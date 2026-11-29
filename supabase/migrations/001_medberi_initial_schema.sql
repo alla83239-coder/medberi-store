@@ -77,6 +77,14 @@ create table if not exists public.reviews (
   published_at timestamptz
 );
 
+create table if not exists public.order_service_ratings (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null unique references public.orders(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  rating smallint not null check (rating between 1 and 5),
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.review_criteria (
   id uuid primary key default gen_random_uuid(),
   review_id uuid not null references public.reviews(id) on delete cascade,
@@ -112,6 +120,7 @@ alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.reviews enable row level security;
 alter table public.review_criteria enable row level security;
+alter table public.order_service_ratings enable row level security;
 alter table public.support_tickets enable row level security;
 alter table public.user_cart_items enable row level security;
 
@@ -144,6 +153,13 @@ drop policy if exists "review criteria visible with review" on public.review_cri
 create policy "review criteria visible with review" on public.review_criteria for select to anon, authenticated using (exists(select 1 from public.reviews r where r.id = review_id and (r.status='published' or r.user_id=auth.uid())));
 drop policy if exists "review criteria own insert" on public.review_criteria;
 create policy "review criteria own insert" on public.review_criteria for insert to authenticated with check (exists(select 1 from public.reviews r where r.id = review_id and r.user_id=auth.uid() and r.status='pending'));
+
+drop policy if exists "service rating own read" on public.order_service_ratings;
+create policy "service rating own read" on public.order_service_ratings for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "service rating own create" on public.order_service_ratings;
+create policy "service rating own create" on public.order_service_ratings for insert to authenticated with check (
+  auth.uid() = user_id and exists(select 1 from public.orders o where o.id = order_id and o.user_id = auth.uid() and o.status in ('completed','ready_for_pickup'))
+);
 
 drop policy if exists "tickets own read" on public.support_tickets;
 create policy "tickets own read" on public.support_tickets for select to authenticated using (auth.uid() = user_id);
