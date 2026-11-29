@@ -1,13 +1,62 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вход и регистрация — МёдБери</title><link rel="stylesheet" href="styles.css"></head><body data-page="auth">
-<div class="announce">НАТУРАЛЬНО • С ДУШОЙ • С ЛЮБОВЬЮ К ДЕТАЛЯМ</div><header class="site-header"><nav class="nav"><a class="brand" href="index.html"><span class="brand-symbol">✿</span><span><span class="brand-name">МёдБери</span><span class="brand-caption">лавка натуральных радостей</span></span></a><div class="nav-links"><a href="index.html">Главная</a><a href="catalog.html">Каталог</a><a href="reviews.html">Отзывы</a><a href="contacts.html">Контакты</a></div><div class="nav-tools"><a class="round-btn" href="cart.html" title="Корзина"><img src="assets/cart.svg" alt=""></a></div></nav></header>
-<main><section class="page-hero"><div class="container"><div class="breadcrumbs"><a href="index.html">Главная</a> / Личный кабинет</div><div class="kicker">Рады видеть вас</div><h1>Личный кабинет</h1><p class="lead">Вход в ваш уютный уголок МёдБери.</p></div></section><section class="container section"><div class="auth-card"><div class="auth-tabs"><button type="button" class="auth-tab active" data-auth-tab="login">Войти</button><button type="button" class="auth-tab" data-auth-tab="register">Создать аккаунт</button></div>
-<form id="auth-login" class="auth-form"><label>Email<input type="email" id="login-email" autocomplete="email" required placeholder="name@example.com"></label><label>Пароль<input type="password" id="login-password" autocomplete="current-password" required minlength="6" placeholder="Не менее 6 символов"></label><button class="btn3d" type="submit">Войти в кабинет →</button></form>
-<form id="auth-register" class="auth-form" hidden><label>Ваше имя<input type="text" id="register-name" maxlength="100" autocomplete="name" required placeholder="Как к вам обращаться"></label><label>Email<input type="email" id="register-email" autocomplete="email" required placeholder="name@example.com"></label><label>Телефон<input type="tel" id="register-phone" autocomplete="tel" placeholder="+7 ..."></label><label>Пароль<input type="password" id="register-password" autocomplete="new-password" required minlength="8" placeholder="Не менее 8 символов"></label><button class="btn3d" type="submit">Зарегистрироваться →</button></form><p class="auth-status" id="auth-status" role="status">После регистрации может потребоваться подтверждение электронной почты.</p></div></section></main>
-<footer class="site-footer"><div class="container footer-bottom">© 2026 МёдБери</div></footer>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffaf1">
+<title>Вход и регистрация — МёдБери</title><link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="auth">
+<div class="announce">НАТУРАЛЬНО • С ДУШОЙ • С ЛЮБОВЬЮ К ДЕТАЛЯМ</div>
+<header class="site-header"><nav class="nav">
+<a class="brand" href="index.html"><span class="brand-symbol">✿</span><span><span class="brand-name">МёдБери</span><span class="brand-caption">лавка натуральных радостей</span></span></a>
+<div class="nav-links"><a href="index.html">Главная</a><a href="catalog.html">Каталог</a><a href="reviews.html">Отзывы</a><a href="contacts.html">Контакты</a></div>
+<div class="nav-tools"><a class="round-btn" href="cart.html" title="Корзина"><img src="assets/cart.svg" alt=""></a></div>
+</nav></header>
+<main>
+<section class="page-hero auth-hero"><div class="container">
+<div class="breadcrumbs"><a href="index.html">Главная</a> / Личный кабинет</div>
+<div class="kicker">Ваш уютный уголок</div><h1>Личный кабинет</h1>
+<p class="lead">Заказы, покупки и любимые товары — всё в одном месте.</p>
+</div></section>
+<section class="container auth-section">
+<div class="auth-card">
+<div class="auth-card-heading"><div><div class="kicker">Добро пожаловать в МёдБери</div><h2 id="auth-title">С возвращением!</h2><p id="auth-subtitle">Войдите, чтобы посмотреть свои заказы и покупки.</p></div><div class="auth-mark" aria-hidden="true">✿</div></div>
+<div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+<button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Войти</button>
+<button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Создать аккаунт</button>
+</div>
+<form id="auth-login" class="auth-form" novalidate>
+<label>Email<input type="email" id="login-email" autocomplete="email" required placeholder="name@example.com"></label>
+<label>Пароль<input type="password" id="login-password" autocomplete="current-password" required minlength="6" placeholder="Введите пароль"></label>
+<button class="btn3d auth-submit" type="submit">Войти в кабинет <span>→</span></button>
+</form>
+<form id="auth-register" class="auth-form" hidden novalidate>
+<label>Ваше имя<input type="text" id="register-name" maxlength="100" autocomplete="name" required placeholder="Как к вам обращаться"></label>
+<label>Email<input type="email" id="register-email" autocomplete="email" required placeholder="name@example.com"></label>
+<label>Телефон <span class="field-optional">необязательно</span><input type="tel" id="register-phone" autocomplete="tel" placeholder="+7 ..."></label>
+<label>Пароль<input type="password" id="register-password" autocomplete="new-password" required minlength="8" placeholder="Не менее 8 символов"></label>
+<button class="btn3d auth-submit" type="submit">Зарегистрироваться <span>→</span></button>
+</form>
+<div class="auth-feedback" aria-live="polite">
+<p class="auth-status" id="auth-status">После регистрации мы отправим письмо для подтверждения адреса электронной почты.</p>
+<button type="button" id="resend-confirmation" class="resend-link" hidden>Отправить письмо ещё раз</button>
+</div>
+<div class="auth-footnote"><span>✧</span> Ваши данные защищены и доступны только в вашем аккаунте.</div>
+</div>
+</section>
+</main>
+<footer class="site-footer"><div class="container footer-bottom">© 2026 МёдБери · Лавка натуральных радостей</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js"></script>
 <script>
-const tabs=document.querySelectorAll('[data-auth-tab]');tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));document.getElementById('auth-login').hidden=t.dataset.authTab!=='login';document.getElementById('auth-register').hidden=t.dataset.authTab!=='register';}));
-const statusEl=document.getElementById('auth-status');
-document.getElementById('auth-login').addEventListener('submit',async e=>{e.preventDefault();if(!window.medberiSupabase){statusEl.textContent='Не удалось подключиться к сервису. Обновите страницу.';return;}statusEl.textContent='Проверяем данные…';const {error}=await window.medberiSupabase.auth.signInWithPassword({email:document.getElementById('login-email').value,password:document.getElementById('login-password').value});if(error){statusEl.textContent=error.message;return;}location.href='account.html';});
-document.getElementById('auth-register').addEventListener('submit',async e=>{e.preventDefault();if(!window.medberiSupabase){statusEl.textContent='Не удалось подключиться к сервису. Обновите страницу.';return;}statusEl.textContent='Создаём аккаунт…';const {data,error}=await window.medberiSupabase.auth.signUp({email:document.getElementById('register-email').value,password:document.getElementById('register-password').value,options:{data:{full_name:document.getElementById('register-name').value,phone:document.getElementById('register-phone').value}}});if(error){statusEl.textContent=error.message;return;}statusEl.textContent=data.session?'Аккаунт создан. Открываем кабинет…':'Аккаунт создан. Проверьте почту для подтверждения, затем войдите.';if(data.session)setTimeout(()=>location.href='account.html',800);});
+const tabs=[...document.querySelectorAll('[data-auth-tab]')];
+const loginForm=document.getElementById('auth-login'),registerForm=document.getElementById('auth-register');
+const statusEl=document.getElementById('auth-status'),resendBtn=document.getElementById('resend-confirmation');
+let pendingEmail='';
+function setMessage(message,type='info',canResend=false){statusEl.textContent=message;statusEl.dataset.type=type;resendBtn.hidden=!canResend;}
+function switchTab(mode){tabs.forEach(t=>{const active=t.dataset.authTab===mode;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active));});loginForm.hidden=mode!=='login';registerForm.hidden=mode!=='register';document.getElementById('auth-title').textContent=mode==='login'?'С возвращением!':'Создайте свой аккаунт';document.getElementById('auth-subtitle').textContent=mode==='login'?'Войдите, чтобы посмотреть свои заказы и покупки.':'Сохраняйте покупки, отслеживайте заказы и оставляйте отзывы.';setMessage(mode==='login'?'Введите email и пароль для входа.':'После регистрации мы отправим письмо для подтверждения адреса электронной почты.');}
+tabs.forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.authTab)));
+function friendlyError(error){const m=(error&&error.message)||'Неизвестная ошибка';if(/Invalid login credentials/i.test(m))return 'Не удалось войти. Проверьте email и пароль. Если вы ещё не подтвердили почту, запросите письмо повторно.';if(/Email not confirmed/i.test(m))return 'Адрес электронной почты ещё не подтверждён. Запросите письмо повторно.';if(/User already registered/i.test(m))return 'Этот email уже зарегистрирован. Попробуйте войти или запросите письмо подтверждения.';return m;}
+loginForm.addEventListener('submit',async e=>{e.preventDefault();const db=window.medberiSupabase;if(!db){setMessage('Сервис авторизации не загрузился. Обновите страницу и попробуйте снова.','error');return;}const email=document.getElementById('login-email').value.trim();setMessage('Проверяем данные…');const {data,error}=await db.auth.signInWithPassword({email,password:document.getElementById('login-password').value});if(error){pendingEmail=email;setMessage(friendlyError(error),'error',/confirm/i.test(error.message));return;}if(data.user){location.href='account.html';}});
+registerForm.addEventListener('submit',async e=>{e.preventDefault();const db=window.medberiSupabase;if(!db){setMessage('Сервис авторизации не загрузился. Обновите страницу и попробуйте снова.','error');return;}const email=document.getElementById('register-email').value.trim();pendingEmail=email;setMessage('Создаём аккаунт…');const redirectTo=new URL('account.html',location.href).href;const {data,error}=await db.auth.signUp({email,password:document.getElementById('register-password').value,options:{emailRedirectTo:redirectTo,data:{full_name:document.getElementById('register-name').value.trim(),phone:document.getElementById('register-phone').value.trim()}}});if(error){setMessage(friendlyError(error),'error',/already registered/i.test(error.message));return;}if(data.session){setMessage('Аккаунт создан и подтверждён. Открываем личный кабинет…','success');setTimeout(()=>location.href='account.html',900);return;}setMessage('Запрос регистрации принят. Проверьте папки «Входящие», «Спам» и «Промоакции». Если письма нет, нажмите «Отправить письмо ещё раз».','success',true);});
+resendBtn.addEventListener('click',async()=>{const db=window.medberiSupabase;if(!db||!pendingEmail){setMessage('Сначала укажите email, использованный при регистрации.','error');return;}setMessage('Отправляем письмо повторно…');const redirectTo=new URL('account.html',location.href).href;const {error}=await db.auth.resend({type:'signup',email:pendingEmail,options:{emailRedirectTo:redirectTo}});if(error){setMessage('Не удалось повторно отправить письмо: '+friendlyError(error),'error',true);return;}setMessage('Запрос на повторную отправку принят. Проверьте почту и папку «Спам».','success',true);});
 </script></body></html>
