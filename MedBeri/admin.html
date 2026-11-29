@@ -32,7 +32,7 @@ let orders=JSON.parse(localStorage.getItem(orderKey)||'null')||[
 {id:'MB-TEST-1001',customer:'Мария Смирнова',phone:'+7 900 111-22-33',items:'Мёд цветочный × 1; Чай «Ягодный вечер» × 2',total:1370,status:'Новый',date:new Date().toISOString()},
 {id:'MB-TEST-1002',customer:'Анна Петрова',phone:'+7 900 222-33-44',items:'Набор «Уют» × 1',total:1290,status:'В обработке',date:new Date(Date.now()-86400000).toISOString()}
 ];
-let products=JSON.parse(localStorage.getItem(productKey)||'null')||seed.map(p=>({...p}));let promotions=JSON.parse(localStorage.getItem(promoKey)||'null')||[];
+let products=JSON.parse(localStorage.getItem(productKey)||'null')||seed.map(p=>({...p}));seed.forEach(p=>{if(!products.some(x=>x.id===p.id))products.push({...p});});let promotions=JSON.parse(localStorage.getItem(promoKey)||'null')||[];
 localStorage.setItem(orderKey,JSON.stringify(orders));
 const money=n=>Number(n).toLocaleString('ru-RU')+' ₽';
 const saveOrders=()=>localStorage.setItem(orderKey,JSON.stringify(orders));
