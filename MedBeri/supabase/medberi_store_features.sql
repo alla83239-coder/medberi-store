@@ -1,0 +1,145 @@
+-- MedBeri: persistent catalogue, promotions and customer reviews
+-- Run in Supabase SQL Editor after reviewing the project schema.
+
+alter table public.products
+  add column if not exists weight text,
+  add column if not exists tag text,
+  add column if not exists stock integer not null default 0;
+
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create or replace function public.is_store_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists(select 1 from public.admin_users a where a.user_id = auth.uid());
+$$;
+
+revoke all on function public.is_store_admin() from public;
+grant execute on function public.is_store_admin() to anon, authenticated;
+
+create table if not exists public.promotions (
+  id text primary key,
+  title text not null,
+  type text not null check (type in ('product','discount','bundle','threshold')),
+  product_id text references public.products(id) on delete set null,
+  product_name text,
+  value numeric(12,2) not null default 0 check (value >= 0),
+  starts_on date not null,
+  ends_on date not null,
+  description text not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint promotions_dates_check check (ends_on >= starts_on)
+);
+
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  order_id uuid not null references public.orders(id) on delete cascade,
+  product_id text not null references public.products(id) on delete restrict,
+  product_rating integer not null check (product_rating between 1 and 5),
+  body text not null default '',
+  author_name text,
+  status text not null default 'pending' check (status in ('pending','published','rejected')),
+  created_at timestamptz not null default now(),
+  published_at timestamptz
+);
+
+create table if not exists public.review_criteria (
+  id uuid primary key default gen_random_uuid(),
+  review_id uuid not null references public.reviews(id) on delete cascade,
+  criterion_key text not null,
+  criterion_label text not null,
+  rating integer not null check (rating between 1 and 5),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.order_service_ratings (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null unique references public.orders(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  rating integer not null check (rating between 1 and 5),
+  created_at timestamptz not null default now()
+);
+
+alter table public.products enable row level security;
+alter table public.promotions enable row level security;
+alter table public.admin_users enable row level security;
+alter table public.reviews enable row level security;
+alter table public.review_criteria enable row level security;
+alter table public.order_service_ratings enable row level security;
+
+drop policy if exists "products public active read" on public.products;
+create policy "products public active read" on public.products
+for select to anon, authenticated using (active = true or public.is_store_admin());
+
+drop policy if exists "products admin manage" on public.products;
+create policy "products admin manage" on public.products
+for all to authenticated using (public.is_store_admin()) with check (public.is_store_admin());
+
+drop policy if exists "promotions public active read" on public.promotions;
+create policy "promotions public active read" on public.promotions
+for select to anon, authenticated using (active = true and current_date between starts_on and ends_on);
+
+drop policy if exists "promotions admin manage" on public.promotions;
+create policy "promotions admin manage" on public.promotions
+for all to authenticated using (public.is_store_admin()) with check (public.is_store_admin());
+
+drop policy if exists "admin users self read" on public.admin_users;
+create policy "admin users self read" on public.admin_users
+for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "reviews public published read" on public.reviews;
+create policy "reviews public published read" on public.reviews
+for select to anon, authenticated using (status = 'published' or user_id = auth.uid() or public.is_store_admin());
+
+drop policy if exists "reviews customer create" on public.reviews;
+create policy "reviews customer create" on public.reviews
+for insert to authenticated with check (
+  user_id = auth.uid()
+  and exists (
+    select 1 from public.orders o
+    join public.order_items oi on oi.order_id = o.id
+    where o.id = order_id and o.user_id = auth.uid() and oi.product_id = product_id
+  )
+);
+
+drop policy if exists "reviews admin update" on public.reviews;
+create policy "reviews admin update" on public.reviews
+for update to authenticated using (public.is_store_admin()) with check (public.is_store_admin());
+
+drop policy if exists "review criteria public read" on public.review_criteria;
+create policy "review criteria public read" on public.review_criteria
+for select to anon, authenticated using (
+  exists(select 1 from public.reviews r where r.id = review_id and (r.status = 'published' or r.user_id = auth.uid() or public.is_store_admin()))
+);
+
+drop policy if exists "review criteria owner insert" on public.review_criteria;
+create policy "review criteria owner insert" on public.review_criteria
+for insert to authenticated with check (
+  exists(select 1 from public.reviews r where r.id = review_id and r.user_id = auth.uid() and r.status = 'pending')
+);
+
+drop policy if exists "service ratings own create" on public.order_service_ratings;
+create policy "service ratings own create" on public.order_service_ratings
+for insert to authenticated with check (
+  user_id = auth.uid()
+  and exists(select 1 from public.orders o where o.id = order_id and o.user_id = auth.uid())
+);
+
+drop policy if exists "service ratings admin read" on public.order_service_ratings;
+create policy "service ratings admin read" on public.order_service_ratings
+for select to authenticated using (user_id = auth.uid() or public.is_store_admin());
+
+-- After the store owner's account has been created and email confirmed,
+-- add that account to admin_users from the SQL Editor:
+-- insert into public.admin_users(user_id)
+-- select id from auth.users where email = 'OWNER_EMAIL' on conflict do nothing;
