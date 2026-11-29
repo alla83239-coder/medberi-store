@@ -8,8 +8,14 @@ var PRODUCTS=[
 {id:'candle-wax',name:'Свеча из вощины',cat:'Свечи',desc:'Свеча из натурального пчелиного воска, без ароматизаторов и отдушек.',price:450,img:'assets/products/candle-wax.jpg',tag:'Ручная работа',weight:'1 шт.'},
 {id:'propolis',name:'Прополис натуральный',cat:'Прополис',desc:'Продукт пчеловодства. Подробности состава и применения уточняйте у продавца.',price:280,img:'assets/products/propolis.jpg',tag:'',weight:'10 г'},
 {id:'gift-cozy',name:'Набор «Уют»',cat:'Подарки',desc:'Мёд, чай и свеча в подарочной упаковке.',price:1290,img:'assets/products/gift-cozy.jpg',tag:'Для подарка',weight:'1 набор'}
-];
-try{var demoCatalog=JSON.parse(localStorage.getItem('medberi-demo-products')||'null');if(Array.isArray(demoCatalog))PRODUCTS=demoCatalog.filter(function(p){return p.active!==false;});}catch(e){}
+,
+{"id":"souvenir-bee","name":"Вязаная игрушка «Пчёлка»","cat":"Сувениры ручной работы","desc":"Небольшая вязаная пчёлка ручной работы. Мягкая игрушка-сувенир; размер и состав уточняются.","price":790,"img":"assets/products/gift-cozy.jpg","tag":"Ручная работа","weight":"1 шт."},
+{"id":"souvenir-bear","name":"Вязаный медвежонок","cat":"Сувениры ручной работы","desc":"Авторская вязаная игрушка-медвежонок. Каждый экземпляр может немного отличаться.","price":890,"img":"assets/products/candle-wax.jpg","tag":"Ручная работа","weight":"1 шт."},
+{"id":"honey-candy","name":"Медовые конфеты ассорти","cat":"Медовые сладости","desc":"Ассорти медовых конфет. Временная демонстрационная карточка; состав и вес уточняются.","price":350,"img":"assets/products/honey-nuts.jpg","tag":"Новинка","weight":"150 г"},
+{"id":"cream-honey-classic","name":"Крем-мёд классический","cat":"Крем-мёд","desc":"Крем-мёд с нежной взбитой текстурой. Демонстрационная карточка; фасовка и происхождение уточняются.","price":490,"img":"assets/products/honey-flower.jpg","tag":"Новинка","weight":"250 г"},
+{"id":"cream-honey-berry","name":"Крем-мёд с ягодами","cat":"Крем-мёд","desc":"Крем-мёд с ягодным вкусом. Демонстрационная карточка; состав и ягоды необходимо подтвердить у магазина.","price":590,"img":"assets/products/tea-berry.jpg","tag":"","weight":"250 г"}
+]; 
+try{var demoCatalog=JSON.parse(localStorage.getItem('medberi-demo-products')||'null');if(Array.isArray(demoCatalog)){var merged=demoCatalog.slice();PRODUCTS.forEach(function(p){if(!merged.some(function(x){return x.id===p.id;}))merged.push(p);});PRODUCTS=merged.filter(function(p){return p.active!==false;});}}catch(e){}
 function money(n){return new Intl.NumberFormat('ru-RU').format(n)+' ₽'}
 function readStore(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function saveStore(k,v){localStorage.setItem(k,JSON.stringify(v))}
