@@ -136,7 +136,7 @@ drop policy if exists "reviews own create" on public.reviews;
 create policy "reviews own create" on public.reviews for insert to authenticated with check (
   auth.uid() = user_id and status = 'pending' and exists (
     select 1 from public.order_items oi join public.orders o on o.id = oi.order_id
-    where oi.order_id = order_id and oi.product_id = product_id and o.user_id = auth.uid()
+    where oi.order_id = reviews.order_id and oi.product_id = reviews.product_id and o.user_id = auth.uid()
       and o.status in ('completed','ready_for_pickup')
   )
 );
