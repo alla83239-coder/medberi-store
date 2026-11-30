@@ -4,7 +4,7 @@
 <form id="product-form" class="admin-product-form">
 <input type="hidden" id="p-id">
 <label>Название<input id="p-name" required></label>
-<label>Категория<select id="p-cat"><option>Мёд</option><option>Чай</option><option>Свечи</option><option>Прополис</option><option>Подарки</option><option>Сувениры ручной работы</option><option>Медовые сладости</option><option>Крем-мёд</option><option>Пчелопродукты и дополнительные товары</option><option>Эликсиры и настойки</option><option>Пыльца и перга</option><option>Воск и вощина</option></select></label>
+<label>Категория<select id="p-cat"><option>Мёд</option><option>Чай</option><option>Свечи</option><option>Прополис</option><option>Подарки</option><option>Сувениры ручной работы</option><option>Медовые сладости</option><option>Крем-мёд</option><option>Пчелопродукты</option><option>Эликсиры и настойки</option><option>Пыльца и перга</option><option>Воск и вощина</option></select></label>
 <label>Цена<input id="p-price" type="number" min="0" required></label>
 <label>Фасовка<input id="p-weight" required placeholder="500 г"></label>
 <label>Остаток<input id="p-stock" type="number" min="0" step="1" required></label>
@@ -20,9 +20,9 @@ const session=JSON.parse(localStorage.getItem('medberi-demo-session')||'null');
 const db=window.medberiSupabase||null;
 if(!session||session.role!=='admin'){if(!db){location.replace('auth.html');return;}db.auth.getUser().then(async x=>{if(!x.data.user){location.replace('auth.html');return;}const check=await db.from('admin_users').select('user_id').eq('user_id',x.data.user.id).maybeSingle();if(check.error||!check.data){location.replace('auth.html');return;}localStorage.setItem('medberi-demo-session',JSON.stringify({role:'admin',source:'supabase'}));location.reload();});return;}
 const seed=[
-{id:'honey-flower',name:'Мёд цветочный',cat:'Мёд',desc:'Мягкий вкус луговых трав и солнечный аромат. Фасовка 500 г.',price:590,img:'assets/products/honey-flower.jpg',tag:'Хит продаж',weight:'500 г',stock:12,active:true},
-{id:'honey-buckwheat',name:'Мёд гречишный',cat:'Мёд',desc:'Выразительный вкус, насыщенный цвет и характерный аромат. 500 г.',price:640,img:'assets/products/honey-buckwheat.jpg',tag:'',weight:'500 г',stock:8,active:true},
-{id:'honey-nuts',name:'Мёд с орехами',cat:'Мёд',desc:'Мёд и отборные орехи — приятное дополнение к чаепитию. 250 г.',price:520,img:'assets/products/honey-nuts.jpg',tag:'',weight:'250 г',stock:6,active:true},
+{id:'honey-flower',name:'Мёд цветочный',cat:'Мёд',desc:'Мягкий вкус луговых трав и солнечный аромат. Фасовка 500 г.',price:390,img:'assets/products/honey-flower.jpg',tag:'Хит продаж',weight:'500 г',stock:12,active:true},
+{id:'honey-buckwheat',name:'Мёд гречишный',cat:'Мёд',desc:'Выразительный вкус, насыщенный цвет и характерный аромат. 500 г.',price:410,img:'assets/products/honey-buckwheat.jpg',tag:'',weight:'500 г',stock:8,active:true},
+{id:'honey-nuts',name:'Мёд с орехами',cat:'Мёд',desc:'Мёд и отборные орехи — приятное дополнение к чаепитию. 250 г.',price:410,img:'assets/products/honey-nuts.jpg',tag:'',weight:'250 г',stock:6,active:true},
 {id:'tea-forest',name:'Чай травяной «Лесной»',cat:'Чай',desc:'Душистый травяной сбор для спокойных вечеров. 50 г.',price:320,img:'assets/products/tea-forest.jpg',tag:'Новинка',weight:'50 г',stock:15,active:true},
 {id:'tea-berry',name:'Чай «Ягодный вечер»',cat:'Чай',desc:'Ягодно-травяная композиция с ярким ароматом. 70 г.',price:390,img:'assets/products/tea-berry.jpg',tag:'',weight:'70 г',stock:9,active:true},
 {id:'candle-wax',name:'Свеча из вощины',cat:'Свечи',desc:'Свеча из натурального пчелиного воска, без ароматизаторов и отдушек.',price:450,img:'assets/products/candle-wax.jpg',tag:'Ручная работа',weight:'1 шт.',stock:10,active:true},
