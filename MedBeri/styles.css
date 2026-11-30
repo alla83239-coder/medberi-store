@@ -369,3 +369,11 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 
 .catalog-status{margin:0 0 18px;padding:12px 16px;border:1px solid #e8c98f;border-radius:12px;background:#fff6e5;color:#79521f;font-size:12px;line-height:1.5}
 .catalog-status[hidden]{display:none}
+
+/* Favorite action: fixed-size icon control, independent of global button styles */
+.product-photo{position:relative}
+.product-photo .product-fav{box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;margin:0!important;padding:0!important;line-height:1!important;font-size:0!important;border-radius:50%!important;overflow:hidden}
+.product-photo .product-fav svg{display:block!important;width:19px!important;height:19px!important;min-width:19px!important;flex:none!important;margin:0!important}
+.nav-tools a[href="favorites.html"]{position:relative}
+.nav-tools [data-fav-count]{position:absolute;right:-4px;top:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:linear-gradient(145deg,#eac36d,#b77b22);color:#fff;font:700 10px/17px Montserrat,Arial,sans-serif;text-align:center;box-shadow:0 2px 5px #4b32152c}
+.nav-tools [data-fav-count][hidden]{display:none}
