@@ -176,3 +176,21 @@ values
 ('vk-honey-taiga','Мёд таёжное разнотравье','Мёд','Мёд таёжное разнотравье. Фасовка и характеристики уточняются у продавца.',500,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
 ('vk-honey-donnik','Мёд донниковый','Мёд','Донниковый мёд. Фасовка и характеристики уточняются у продавца.',500,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true)
 on conflict (id) do update set name=excluded.name,category=excluded.category,description=excluded.description,price=excluded.price,image_path=excluded.image_path,weight=excluded.weight,tag=excluded.tag,active=excluded.active;
+
+
+-- Additional VK catalogue items and categories.
+-- Product descriptions stay neutral until the manufacturer confirms label details.
+insert into public.products (id,name,category,description,price,image_path,weight,tag,stock,active)
+values
+('vk-propolis-spray','Прополис-спрей','Пчелопродукты и дополнительные товары','Прополис-спрей. Состав, объём и сведения с этикетки уточняются у производителя.',190,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-elixir-ulcer','Эликсир «Противоязвенный»','Эликсиры и настойки','Эликсир. Полный состав, объём и сведения с этикетки уточняются у производителя.',165,'https://images.unsplash.com/photo-1603909223429-69bb7101f420?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-elixir-antiinflammatory','Эликсир «Противовоспалительный»','Эликсиры и настойки','Эликсир. Полный состав, объём и сведения с этикетки уточняются у производителя.',185,'https://images.unsplash.com/photo-1603909223429-69bb7101f420?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-elixir-cardiac','Эликсир «Кардиостимулирующий»','Эликсиры и настойки','Эликсир. Полный состав, объём и сведения с этикетки уточняются у производителя.',165,'https://images.unsplash.com/photo-1603909223429-69bb7101f420?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-foundation','Вощина','Воск и вощина','Пчелиная вощина. Размер листа, вес и характеристики уточняются у продавца.',800,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-honey-linden-angelica','Мёд липовый с дягилем','Мёд','Липовый мёд с дягилем. Фасовка и характеристики уточняются у продавца.',600,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-pollen','Пыльца','Пыльца и перга','Цветочная пыльца. Фасовка и характеристики уточняются у продавца.',200,'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-perga','Перга','Пыльца и перга','Перга. Фасовка и характеристики уточняются у продавца.',300,'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-propolis','Прополис','Пчелопродукты и дополнительные товары','Натуральный прополис. На витрине VK указана цена 8 ₽; единица продажи и фасовка требуют подтверждения.',8,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-honey-taiga','Мёд таёжное разнотравье','Мёд','Мёд таёжное разнотравье. Фасовка и характеристики уточняются у продавца.',500,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-honey-donnik','Мёд донниковый','Мёд','Донниковый мёд. Фасовка и характеристики уточняются у продавца.',500,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true)
+on conflict (id) do update set name=excluded.name,category=excluded.category,description=excluded.description,price=excluded.price,image_path=excluded.image_path,weight=excluded.weight,tag=excluded.tag,active=excluded.active;
