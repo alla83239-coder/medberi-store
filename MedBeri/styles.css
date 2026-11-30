@@ -285,3 +285,6 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .product-qty output{display:inline-block;min-width:20px;text-align:center;color:#392719;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
 .product-foot{gap:10px}
 @media(max-width:560px){.product-qty{min-width:104px;gap:6px}.product-qty button{width:28px;height:28px}}
+
+/* Interactive store location map */
+.contact-map{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#fffdf9;box-shadow:var(--shadow)}.contact-map-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 24px}.contact-map-heading h3{margin:5px 0;font-size:18px;color:var(--ink)}.contact-map-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}.map-frame{height:390px;background:#f3eadb}.map-frame iframe{display:block;width:100%;height:100%;border:0}@media(max-width:700px){.contact-map-heading{align-items:flex-start;flex-direction:column;padding:18px}.map-frame{height:330px}}
