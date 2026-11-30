@@ -130,7 +130,7 @@ async function submitCheckout(e){
   localStorage.setItem('medberi-demo-orders',JSON.stringify(orders));cart={};saveStore('medberi-cart',cart);updateHeader();
   document.querySelector('[data-cart-list]').innerHTML='<div class="order-success"><div class="order-success-mark">✓</div><div class="kicker">Демо-заказ принят</div><h2>Спасибо за покупку!</h2><p>Демо-заказ №'+demoNo+' сохранён.</p><p>Сумма товаров: <b>'+money(subtotal)+'</b><br>Скидка: <b>− '+money(discount)+'</b><br>Итого: <b>'+money(total)+'</b></p><p class="checkout-hint">Заказ доступен в демо-истории покупателя и панели владельца. Данные не отправлены магазину.</p><a class="btn3d" href="account.html?demo=1">Мои заказы →</a></div>';document.querySelector('[data-cart-summary]').innerHTML='';return;
  }
- var payload={p_customer_name:customer.name,p_phone:customer.phone,p_email:customer.email||null,p_delivery_method:delivery,p_delivery_address:address,p_customer_comment:document.getElementById('checkout-comment').value.trim()||null,p_items:items,p_desired_date:desiredDate,p_desired_slot:desiredSlot,p_discount:discount,p_delivery_fee:pricing.deliveryFee};
+ var payload={p_customer_name:customer.name,p_phone:customer.phone,p_email:customer.email||null,p_delivery_method:delivery,p_delivery_address:address,p_customer_comment:document.getElementById('checkout-comment').value.trim()||null,p_items:items,p_desired_date:desiredDate,p_desired_slot:desiredSlot};
  var result=await medberiDb.rpc('create_customer_order',payload);
  if(result.error){status.textContent='Не удалось оформить заказ: '+result.error.message;button.disabled=false;button.textContent='Повторить оформление';return;}
  var order=Array.isArray(result.data)?result.data[0]:result.data;
