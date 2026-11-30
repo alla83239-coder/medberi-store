@@ -358,3 +358,11 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .buyer-order-items>div{display:flex;justify-content:space-between;gap:12px;color:#735d40;font-size:11px}
 .buyer-order-foot{color:#735d40;font-size:11px}
 @media(max-width:520px){.buyer-order-head,.buyer-order-foot{align-items:flex-start;flex-direction:column}}
+
+/* Product-card favorites control */
+.product-photo-link{display:block;width:100%;height:100%}
+.product-fav{position:absolute;z-index:3;right:12px;top:12px;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #ead8b9!important;border-radius:50%!important;background:#fffdf8!important;color:#76502b!important;box-shadow:0 3px 10px #4b32151c!important;cursor:pointer;transition:transform .18s,background .18s,color .18s}
+.product-fav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+.product-fav:hover{transform:scale(1.06)}
+.product-fav.is-active{background:linear-gradient(145deg,#f6dfaa,#d5a14a)!important;color:#fff!important;border-color:#d3a04b!important}
+.product-photo .product-tag{z-index:2;right:58px}
