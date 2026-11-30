@@ -321,3 +321,17 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .admin-guide ol{padding-left:22px;margin:0 0 15px}
 .admin-guide li{padding:5px 0;color:#725c42;font-size:11px;line-height:1.75}
 .admin-guide .admin-note{margin-top:20px;padding:15px;border-radius:12px;background:#fbf2e1}
+
+/* Review form layout repair */
+.review-form-card,.review-form-card form,.form-section,.criteria-box,.rating-section{min-width:0;max-width:100%;}
+.criteria-box{height:auto;min-height:0;overflow:visible;line-height:1.55;}
+.criteria-placeholder{display:flex;align-items:center;gap:12px;min-height:48px;padding:5px 2px;font-size:11px;line-height:1.6;white-space:normal;overflow-wrap:anywhere;}
+.criteria-placeholder p{margin:0;font-size:11px;line-height:1.6;color:var(--muted);}
+.placeholder-outline{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#f8efdf;font-size:18px;}
+.criteria-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;}
+.criteria-title span{font-size:9px;color:var(--muted);}
+.criterion-rating{min-width:0;grid-template-columns:minmax(0,1fr) auto;}
+.criterion-name{min-width:0;overflow-wrap:anywhere;}
+.criterion-scale{display:flex;flex-wrap:nowrap;gap:5px;}
+.review-form-card input[type=hidden]{display:none;}
+@media(max-width:620px){.criterion-rating{grid-template-columns:1fr;}.criterion-scale{flex-wrap:wrap;}}
