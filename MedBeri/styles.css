@@ -427,3 +427,15 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .checkout-price-lines{display:grid;gap:7px;font-size:11px}.checkout-price-lines>div{display:flex;justify-content:space-between;gap:14px}.checkout-grand-total{border-top:1px solid #e7d6b8;padding-top:10px;margin-top:3px;font-size:13px;font-weight:800}
 
 .checkout-schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 16px}.checkout-delivery-progress{display:grid;gap:7px;color:#8a622e;font-size:.85em}.checkout-progress-track{height:8px;border-radius:99px;background:#eadfc9;overflow:hidden}.checkout-progress-track i{display:block;height:100%;background:linear-gradient(90deg,#f3d47b,#b9791f);border-radius:99px}@media(max-width:640px){.checkout-schedule-grid{grid-template-columns:1fr}}
+
+
+/* Owner guide: interactive task cards */
+.admin-guide-intro{margin-bottom:22px;padding:18px 20px;border-radius:16px;background:linear-gradient(135deg,#fff5df,#f2dfbd);border:1px solid var(--line)}
+.admin-guide-intro h3{margin:0 0 7px;font-size:18px}.admin-guide-intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.admin-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.admin-guide-card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:#fffdf9;display:flex;flex-direction:column;align-items:flex-start}
+.admin-guide-card h3{font-size:16px;margin:7px 0 10px}.admin-guide-card ol{padding-left:19px;margin:0 0 16px;color:#75624d;font-size:12px;line-height:1.75;flex:1}
+.admin-guide-card li{padding-left:3px;margin:4px 0}.admin-guide-card .btn3d{margin-top:auto;max-width:100%;white-space:normal;text-align:center}
+.admin-guide-warning{margin-top:18px;padding:18px 20px;border:1px solid #e8c98d;border-radius:14px;background:#fff5df}
+.admin-guide-warning h3{margin:0 0 8px;font-size:15px}.admin-guide-warning p{margin:7px 0;color:#705b43;font-size:12px;line-height:1.7}
+@media(max-width:760px){.admin-guide-grid{grid-template-columns:1fr}.admin-guide-card{padding:16px}.admin-guide-card .btn3d{width:100%}}
