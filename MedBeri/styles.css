@@ -291,3 +291,33 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 
 /* Contact map spans the full content width and scales with the page */
 .contact-map{width:100%;min-width:0}.contact-map-heading{flex-wrap:wrap}.map-frame{width:100%;height:clamp(360px,42vw,560px);min-height:360px}.map-frame iframe{width:100%!important;height:100%!important;min-width:100%!important;max-width:none!important;display:block}@media(max-width:700px){.map-frame{height:340px;min-height:340px}}
+
+/* Homepage: compact promotion rail, customer voices and illustrated review avatars */
+.home-offers{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,2fr);gap:22px;align-items:stretch}
+.home-offers-aside{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:26px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#f8e8c7,#e9c98c);box-shadow:var(--shadow)}
+.home-offers-aside h2{margin:9px 0;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.home-offers-aside p{font-size:12px;line-height:1.8;color:#73532d}
+.home-offers-list{min-width:0}
+.home-offers-list .section-head{display:none}
+.home-offers-list .promotion-grid{grid-template-columns:repeat(2,minmax(0,1fr));height:100%}
+.home-offers-list .promotion-card{overflow:hidden;padding:0 0 18px}
+.home-offers-list .promotion-card .product-tag{position:absolute;top:14px;left:14px;z-index:1}
+.promotion-photo{display:block;width:100%;height:150px;object-fit:cover;margin:0 0 16px}
+.home-offers-list .promotion-card h3,.home-offers-list .promotion-card p,.home-offers-list .promotion-card small,.home-offers-list .promotion-card .promotion-dates,.home-offers-list .promotion-card .text-link{margin-left:18px;margin-right:18px}
+.home-reviews .section-head{margin-bottom:22px}
+.home-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-review-card{padding:21px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow)}
+.home-review-card>img{width:58px;height:58px;float:left;margin:0 13px 10px 0;border-radius:50%;border:2px solid #e8cf9d;background:#fff2d6}
+.home-review-card div{display:grid;gap:6px;padding-top:7px}
+.home-review-card div b{font-size:12px}
+.home-review-card div span{font-size:9px;letter-spacing:1px;color:#bd842b}
+.home-review-card p{clear:both;padding-top:13px;margin:0;color:var(--muted);font-size:11px;line-height:1.8}
+.review-avatar-img{width:48px;height:48px;flex:0 0 48px;display:block;border:2px solid #e9cf98;border-radius:50%;background:#fff2d6;box-shadow:0 3px 0 #d9bb7e;object-fit:cover}
+@media(max-width:850px){.home-offers{grid-template-columns:1fr}.home-offers-list .promotion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-review-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.home-offers-list .promotion-grid,.home-review-grid{grid-template-columns:1fr}.home-offers-aside{padding:21px}}
+.admin-guide{padding:24px;margin-top:16px}
+.admin-guide h3{margin:22px 0 8px;color:var(--choc);font-size:15px}
+.admin-guide h3:first-child{margin-top:0}
+.admin-guide ol{padding-left:22px;margin:0 0 15px}
+.admin-guide li{padding:5px 0;color:#725c42;font-size:11px;line-height:1.75}
+.admin-guide .admin-note{margin-top:20px;padding:15px;border-radius:12px;background:#fbf2e1}
