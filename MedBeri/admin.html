@@ -18,7 +18,7 @@
 (()=> {
 const session=JSON.parse(localStorage.getItem('medberi-demo-session')||'null');
 const db=window.medberiSupabase||null;
-if(!session||session.role!=='admin'){if(!db){location.replace('auth.html');return;}db.auth.getUser().then(async x=>{if(!x.data.user){location.replace('auth.html');return;}const check=await db.from('admin_users').select('user_id').eq('user_id',x.data.user.id).maybeSingle();if(check.error||!check.data){location.replace('auth.html');return;}localStorage.setItem('medberi-demo-session',JSON.stringify({role:'admin',source:'supabase'}));location.reload();});return;}
+if(!session||session.role!=='admin'){if(!db){location.replace('auth.html?next=admin.html');return;}db.auth.getUser().then(async x=>{if(!x.data.user){location.replace('auth.html?next=admin.html');return;}const check=await db.from('admin_users').select('user_id').eq('user_id',x.data.user.id).maybeSingle();if(check.error||!check.data){location.replace('auth.html?next=admin.html');return;}localStorage.setItem('medberi-demo-session',JSON.stringify({role:'admin',source:'supabase'}));location.reload();});return;}
 const seed=[
 {id:'honey-flower',name:'Мёд цветочный',cat:'Мёд',desc:'Мягкий вкус луговых трав и солнечный аромат. Фасовка 500 г.',price:390,img:'assets/products/honey-flower.jpg',tag:'Хит продаж',weight:'500 г',stock:12,active:true},
 {id:'honey-buckwheat',name:'Мёд гречишный',cat:'Мёд',desc:'Выразительный вкус, насыщенный цвет и характерный аромат. 500 г.',price:410,img:'assets/products/honey-buckwheat.jpg',tag:'',weight:'500 г',stock:8,active:true},
