@@ -340,3 +340,8 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .rating-choice,.mini-rating{position:relative;z-index:1;pointer-events:auto;cursor:pointer;touch-action:manipulation;}
 .rating-choice .rating-svg,.mini-rating .rating-svg,.rating-choice .rating-svg *,.mini-rating .rating-svg *{pointer-events:none;}
 .rating-choice[aria-pressed=true],.mini-rating[aria-pressed=true]{outline:2px solid #c28a35;outline-offset:1px;}
+
+/* Direct click support for all review rating controls */
+.review-form-card .rating-choice,.review-form-card .mini-rating{pointer-events:auto!important;position:relative;z-index:3;cursor:pointer!important;}
+.review-form-card .rating-choice svg,.review-form-card .mini-rating svg,.review-form-card .rating-choice svg *,.review-form-card .mini-rating svg *{pointer-events:none!important;}
+.review-form-card .rating-choice[aria-pressed="true"],.review-form-card .mini-rating[aria-pressed="true"]{background:linear-gradient(145deg,#fff0c9,#f3d58e)!important;border-color:#bd842c!important;color:#76501e!important;opacity:1!important;}
