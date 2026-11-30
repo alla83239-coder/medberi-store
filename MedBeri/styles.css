@@ -255,3 +255,24 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   .checkout-doorphone{gap:10px;padding:11px}
   .checkout-doorphone label{font-size:11px!important}
 }
+
+
+/* Delivery and payment page */
+.delivery-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.delivery-card{min-width:0;padding:28px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow)}
+.delivery-primary{background:linear-gradient(145deg,#fffdf8,#f5e8d0)}
+.delivery-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:18px;border-radius:14px;background:linear-gradient(145deg,#f8dc91,#bd8128);color:#fff;font-size:24px;box-shadow:inset 0 1px 2px #fff8,0 4px 0 #865718}
+.delivery-card h2{margin:8px 0 12px;color:var(--choc);font-size:clamp(19px,2vw,25px);letter-spacing:-.04em}
+.delivery-card p,.delivery-card li{color:var(--muted);font-size:12px;line-height:1.85}
+.delivery-card ol{padding-left:19px;margin:14px 0 0}
+.delivery-card li{padding:4px 0}
+.delivery-address{display:grid;gap:8px;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.delivery-address b{font-size:11px;color:var(--choc)}
+.delivery-address span{font-size:12px;line-height:1.7;color:#806b50}
+.delivery-address .text-link{justify-self:start}
+.delivery-note{padding:12px 14px;border-left:3px solid #d2a14d;border-radius:0 10px 10px 0;background:#fbf4e7}
+.delivery-help{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#fffdf8,#f2e2c4)}
+.delivery-help h2{margin:8px 0;font-size:clamp(22px,3vw,32px);color:var(--choc)}
+.delivery-help p{max-width:650px;color:var(--muted);font-size:12px;line-height:1.8}
+.delivery-actions{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:700px){.delivery-layout{grid-template-columns:1fr}.delivery-card{padding:21px}.delivery-help{align-items:flex-start;flex-direction:column;padding:22px}}
