@@ -60,7 +60,8 @@ if(/чай/.test(cat)||/чай|травян/.test(name))return /ягод/.test(n
 if(/свеч|воск|вощин/.test(name)||/свеч|воск/.test(cat))return 'assets/products/candle-wax.jpg';
 if(/прополис/.test(name)||cat==='прополис')return 'assets/products/propolis.jpg';
 if(/пыльц|перг|пчелопродукт/.test(name)||/пыльц|перг|пчелопродукт/.test(cat))return 'assets/products/bee-product.jpg';
-if(/подар|набор|сувенир/.test(name)||/подар|сувенир/.test(cat))return 'assets/products/gift-cozy.jpg';
+if(/подар|набор|сувенир|вязан|игруш/.test(name)||/подар|сувенир/.test(cat))return 'assets/products/gift-cozy.jpg';
+if(/эликсир|настойк|спрей/.test(name)||/эликсир|настойк/.test(cat))return 'assets/products/propolis.jpg';
 if(/конфет|сладост/.test(name))return 'assets/products/honey-nuts.jpg';
 return 'assets/products/honey-flower.jpg';
 }
