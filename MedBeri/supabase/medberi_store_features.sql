@@ -158,3 +158,21 @@ image_path=excluded.image_path,weight=excluded.weight,tag=excluded.tag,stock=exc
 -- add that account to admin_users from the SQL Editor:
 -- insert into public.admin_users(user_id)
 -- select id from auth.users where email = 'OWNER_EMAIL' on conflict do nothing;
+
+
+-- Additional products from the store's VK showcase (prices as supplied in the screenshot).
+-- Descriptions are intentionally neutral until the owner confirms composition, volume and labeling.
+insert into public.products (id,name,category,description,price,image_path,weight,tag,stock,active)
+values
+('vk-propolis-spray','Прополис-спрей','Пчелопродукты и дополнительные товары','Продукт пчеловодства. Состав, объём и способ применения необходимо уточнить у производителя.',190,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-elixir-ulcer','Эликсир «Противоязвенный»','Эликсиры и настойки','Эликсир. Состав, объём, назначение и маркировку необходимо уточнить у производителя.',165,'https://images.unsplash.com/photo-1603909223429-69bb7101f420?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-elixir-antiinflammatory','Эликсир «Противовоспалительный»','Эликсиры и настойки','Эликсир. Состав, объём, назначение и маркировку необходимо уточнить у производителя.',185,'https://images.unsplash.com/photo-1603909223429-69bb7101f420?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-elixir-cardiac','Эликсир «Кардиостимулирующий»','Эликсиры и настойки','Эликсир. Состав, объём, назначение и маркировку необходимо уточнить у производителя.',165,'https://images.unsplash.com/photo-1603909223429-69bb7101f420?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-foundation','Вощина','Воск и вощина','Пчелиная вощина. Размер листа, вес и характеристики необходимо уточнить у продавца.',800,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-honey-linden-angelica','Мёд липовый с дягилем','Мёд','Мёд. Фасовка и подробные характеристики уточняются у продавца.',600,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-pollen','Пыльца','Пыльца и перга','Цветочная пыльца. Фасовка и характеристики уточняются у продавца.',200,'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-perga','Перга','Пыльца и перга','Продукт пчеловодства. Фасовка и характеристики уточняются у продавца.',300,'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-propolis','Прополис','Пчелопродукты и дополнительные товары','Натуральный прополис. Цена на витрине VK указана за 1 г; фасовка уточняется.',8,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=85','1 г','',0,true),
+('vk-honey-taiga','Мёд таёжное разнотравье','Мёд','Мёд таёжное разнотравье. Фасовка и характеристики уточняются у продавца.',500,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true),
+('vk-honey-donnik','Мёд донниковый','Мёд','Донниковый мёд. Фасовка и характеристики уточняются у продавца.',500,'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85','уточняется','',0,true)
+on conflict (id) do update set name=excluded.name,category=excluded.category,description=excluded.description,price=excluded.price,image_path=excluded.image_path,weight=excluded.weight,tag=excluded.tag,active=excluded.active;
