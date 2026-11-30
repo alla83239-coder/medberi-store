@@ -419,3 +419,9 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .demo-access-actions{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:900px){.contact-grid{grid-template-columns:1fr}.contact-card .btn3d{margin-top:12px}}
 @media(max-width:620px){.product-photo{flex-basis:155px}.product-foot{grid-template-columns:1fr;justify-items:start}.product-qty{width:108px}.demo-access-actions{flex-direction:column}.demo-access-actions button{width:100%}}
+
+/* Checkout visibility and promotion breakdown */
+.checkout-pickup-address[hidden],.checkout-address-grid[hidden],[hidden]{display:none!important}
+.checkout-promo-summary{display:grid;gap:10px;padding:15px 16px;border:1px solid #ead9b8;border-radius:13px;background:linear-gradient(120deg,#fff8e9,#f7ebd4)}
+.checkout-promo-note{display:grid;gap:5px;font-size:10px;color:#72552e}.checkout-promo-note b{font-size:12px;color:#4a321d}
+.checkout-price-lines{display:grid;gap:7px;font-size:11px}.checkout-price-lines>div{display:flex;justify-content:space-between;gap:14px}.checkout-grand-total{border-top:1px solid #e7d6b8;padding-top:10px;margin-top:3px;font-size:13px;font-weight:800}
