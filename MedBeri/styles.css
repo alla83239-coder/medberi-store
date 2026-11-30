@@ -335,3 +335,8 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .criterion-scale{display:flex;flex-wrap:nowrap;gap:5px;}
 .review-form-card input[type=hidden]{display:none;}
 @media(max-width:620px){.criterion-rating{grid-template-columns:1fr;}.criterion-scale{flex-wrap:wrap;}}
+
+/* Rating controls: robust click targets and visible selected states */
+.rating-choice,.mini-rating{position:relative;z-index:1;pointer-events:auto;cursor:pointer;touch-action:manipulation;}
+.rating-choice .rating-svg,.mini-rating .rating-svg,.rating-choice .rating-svg *,.mini-rating .rating-svg *{pointer-events:none;}
+.rating-choice[aria-pressed=true],.mini-rating[aria-pressed=true]{outline:2px solid #c28a35;outline-offset:1px;}
