@@ -101,3 +101,7 @@ begin
   return query select v_order_id,v_order_number,v_total;
 end;
 $function$;
+
+
+revoke all on function public.create_customer_order(text,text,text,text,text,text,jsonb,date,text) from public;
+grant execute on function public.create_customer_order(text,text,text,text,text,text,jsonb,date,text) to authenticated;
