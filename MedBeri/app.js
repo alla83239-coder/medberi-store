@@ -18,7 +18,7 @@ var PRODUCTS=[
 {id:"propolis-gram",name:"Прополис",cat:"Пчелопродукты",desc:"Прополис натуральный. Цена указана за 1 г. Количество и способ фасовки согласуйте с продавцом.",price:9,img:'',tag:'',weight:"1 г"},
 {id:"candle-medium",name:"Свеча из воска — средняя",cat:"Свечи",desc:"Свеча из пчелиного воска. Средний размер. Цена за 1 штуку.",price:70,img:'',tag:'',weight:"1 шт."},
 {id:"candle-large",name:"Свеча из воска — большая",cat:"Свечи",desc:"Свеча из пчелиного воска. Большой размер. Цена за 1 штуку.",price:110,img:'',tag:'',weight:"1 шт."},
-{id:"candle-ritual",name:"Свеча из воска — подрочная",cat:"Свечи",desc:"Свеча из пчелиного воска. Наименование размера приведено по прайс-листу магазина; уточните его написание и характеристики у продавца. Цена от 95 ₽ за штуку.",price:95,img:'',tag:'',weight:"1 шт."}
+{id:"candle-ritual",name:"Свеча из воска — подарочная",cat:"Свечи",desc:"Свеча из пчелиного воска. Подарочная свеча из натурального пчелиного воска. Цена — от 95 ₽ за штуку; размер и оформление уточняйте у продавца.",price:95,img:'',tag:'',weight:"1 шт."}
 ]; 
 try{var demoCatalog=JSON.parse(localStorage.getItem('medberi-demo-products')||'null');if(Array.isArray(demoCatalog)){var merged=demoCatalog.slice();PRODUCTS.forEach(function(p){if(!merged.some(function(x){return x.id===p.id;}))merged.push(p);});PRODUCTS=merged.filter(function(p){return p.active!==false;});}}catch(e){}
 function money(n){return new Intl.NumberFormat('ru-RU').format(n)+' ₽'}
