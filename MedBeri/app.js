@@ -42,21 +42,23 @@ async function syncCartItem(id,quantity){if(!medberiDb)return;const {data:{user}
 async function syncCartWithAccount(){if(!medberiDb)return;const {data:{user}}=await medberiDb.auth.getUser();if(!user)return;const {data,error}=await medberiDb.from('user_cart_items').select('product_id,quantity').eq('user_id',user.id);if(error)return;(data||[]).forEach(function(row){cart[row.product_id]=Math.max(cart[row.product_id]||0,row.quantity)});saveStore('medberi-cart',cart);updateHeader();if(document.body.dataset.page==='cart')renderCart();}
 function toggleFav(id){favs=favs.indexOf(id)>=0?favs.filter(function(x){return x!==id}):favs.concat([id]);saveStore('medberi-favs',favs);toast(favs.indexOf(id)>=0?'Добавлено в избранное':'Удалено из избранного');if(document.body.dataset.page==='favorites')renderFavorites();else renderProducts()}
 function productImageFor(p){
-var id=String(p.id||'').toLowerCase(),name=String(p.name||'').toLowerCase(),cat=String(p.cat||p.category||'').toLowerCase();
-if(p.img)return p.img;
+var name=String(p.name||'').toLowerCase(),cat=String(p.cat||p.category||'').toLowerCase(),id=String(p.id||'').toLowerCase();
 if(/греч/.test(name)||id.includes('buckwheat'))return 'assets/products/honey-buckwheat.jpg';
 if(/орех/.test(name)||id.includes('nuts'))return 'assets/products/honey-nuts.jpg';
-if(/цветоч|подсолнеч|рапсов|разнотрав|фацел|дягил|донник|липов|акац|мёд|мед/.test(name)||cat==='мёд'||cat==='мед')return 'assets/products/honey-flower.jpg';
+if(/подсолнеч/.test(name)||id.includes('sunflower'))return 'assets/products/honey-flower.jpg';
+if(/мёд|мед|цветоч|рапсов|разнотрав|фацел|дягил|донник|липов|акац/.test(name)||cat==='мёд'||cat==='мед'||cat==='крем-мёд')return 'assets/products/honey-flower.jpg';
 if(/чай/.test(cat)||/чай|травян/.test(name))return /ягод/.test(name)?'assets/products/tea-berry.jpg':'assets/products/tea-forest.jpg';
 if(/свеч|воск|вощин/.test(name)||/свеч|воск/.test(cat))return 'assets/products/candle-wax.jpg';
 if(/прополис/.test(name)||cat==='прополис')return 'assets/products/propolis.jpg';
 if(/пыльц|перг|пчелопродукт/.test(name)||/пыльц|перг|пчелопродукт/.test(cat))return 'assets/products/bee-product.jpg';
 if(/подар|набор|сувенир/.test(name)||/подар|сувенир/.test(cat))return 'assets/products/gift-cozy.jpg';
-if(/крем-мёд|крем-мед|конфет|сладост/.test(name)||/крем-мёд|крем-мед|сладост/.test(cat))return 'assets/products/honey-nuts.jpg';
-return 'assets/products/bee-product.jpg';
+if(/конфет|сладост/.test(name))return 'assets/products/honey-nuts.jpg';
+return 'assets/products/honey-flower.jpg';
 }
-
-function productCard(p){var photo=productImageFor(p),qty=Number(cart[p.id])||0;return '<article class="product-card"><a href="product.html?id='+p.id+'"><div class="product-photo"><img src="'+photo+'" alt="'+p.name+'" loading="lazy" onerror="this.onerror=null;this.src=\'assets/products/bee-product.jpg\'">'+(p.tag?'<span class="product-tag">'+p.tag+'</span>':'')+'</div></a><div class="product-body"><div class="product-type">'+p.cat+'</div><a href="product.html?id='+p.id+'"><h3>'+p.name+'</h3></a><p>'+p.desc+'</p><div class="product-foot"><div class="price">'+money(p.price)+' <small>/ '+p.weight+'</small></div>'+(qty>0?'<div class="product-qty" aria-label="Количество в корзине"><button type="button" onclick="setProductQty(\''+p.id+'\',-1)" aria-label="Уменьшить количество">−</button><output>'+qty+'</output><button type="button" onclick="setProductQty(\''+p.id+'\',1)" aria-label="Увеличить количество">+</button></div>':'<button class="add-btn" aria-label="Добавить '+p.name+'" onclick="addCart(\''+p.id+'\')">+</button>')+'</div></div></article>'}
+function productCard(p){
+var photo=productImageFor(p),qty=Number(cart[p.id])||0;
+return '<article class="product-card"><a href="product.html?id='+p.id+'"><div class="product-photo"><img src="'+photo+'" alt="'+p.name+'" loading="lazy" onerror="this.onerror=null;this.src=\'assets/products/honey-flower.jpg\'">'+(p.tag?'<span class="product-tag">'+p.tag+'</span>':'')+'</div></a><div class="product-body"><div class="product-type">'+p.cat+'</div><a href="product.html?id='+p.id+'"><h3>'+p.name+'</h3></a><p>'+p.desc+'</p><div class="product-foot"><div class="price">'+money(p.price)+' <small>/ '+p.weight+'</small></div><div class="product-qty" aria-label="Количество товара"><button type="button" onclick="setProductQty(\''+p.id+'\',-1)" aria-label="Уменьшить количество" '+(qty<=0?'disabled':'')+'>−</button><output aria-live="polite">'+qty+'</output><button type="button" onclick="setProductQty(\''+p.id+'\',1)" aria-label="Увеличить количество">+</button></div></div></div></article>';
+}
 
 function renderProducts(){var el=document.querySelector('[data-products]');if(!el)return;var cat=el.dataset.category||'Все',q=(document.querySelector('[data-search]')?document.querySelector('[data-search]').value:'').toLowerCase(),sort=document.querySelector('[data-sort]')?document.querySelector('[data-sort]').value:'popular';var list=PRODUCTS.filter(function(p){return(cat==='Все'||p.cat===cat)&&(!el.dataset.favorites||favs.indexOf(p.id)>=0)&&(p.name.toLowerCase().indexOf(q)>=0||p.desc.toLowerCase().indexOf(q)>=0)});if(sort==='low')list.sort(function(a,b){return a.price-b.price});if(sort==='high')list.sort(function(a,b){return b.price-a.price});el.innerHTML=list.length?list.map(productCard).join(''):'<div class="empty-state">Ничего не найдено. Попробуйте изменить фильтр.</div>'}
 function renderFavorites(){var el=document.querySelector('[data-products]');if(el){el.dataset.favorites='1';renderProducts()}}
