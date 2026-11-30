@@ -276,3 +276,12 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .delivery-help p{max-width:650px;color:var(--muted);font-size:12px;line-height:1.8}
 .delivery-actions{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:700px){.delivery-layout{grid-template-columns:1fr}.delivery-card{padding:21px}.delivery-help{align-items:flex-start;flex-direction:column;padding:22px}}
+
+
+/* Product quantity selector — visible on every product card */
+.product-qty{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:112px;height:38px;padding:3px 5px;border:1px solid #ead7b8;border-radius:13px;background:#fffaf1;box-shadow:0 2px 0 #ead9bd}
+.product-qty button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:9px;background:linear-gradient(145deg,#f8d985,#c88729);box-shadow:0 2px 0 #98621f;color:#392719;font-size:18px;font-weight:700;line-height:1;cursor:pointer}
+.product-qty button:disabled{background:#f5eee2;color:#b9a98e;box-shadow:none;cursor:default;opacity:1}
+.product-qty output{display:inline-block;min-width:20px;text-align:center;color:#392719;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.product-foot{gap:10px}
+@media(max-width:560px){.product-qty{min-width:104px;gap:6px}.product-qty button{width:28px;height:28px}}
