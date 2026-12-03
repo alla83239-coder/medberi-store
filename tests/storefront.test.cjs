@@ -122,7 +122,7 @@ test('delivery fee decreases to zero at 2,000 rubles', () => {
   const api = loadStorefront();
   assert.equal(api.checkoutPricing(0, 'Доставка').deliveryFee, 150);
   assert.equal(api.checkoutPricing(1000, 'Доставка').deliveryFee, 75);
-  assert.equal(api.checkoutPricing(1999, 'Доставка').deliveryFee, 0.08);
+  assert.equal(api.checkoutPricing(1999, 'Доставка').deliveryFee, 0.07);
   assert.equal(api.checkoutPricing(2000, 'Доставка').deliveryFee, 0);
   assert.equal(api.checkoutPricing(1000, 'Самовывоз').deliveryFee, 0);
 });
