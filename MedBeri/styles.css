@@ -758,8 +758,8 @@ body{
 /* Brand system: subtle repeating botanical pattern across page backgrounds */
 body{
  background-color:var(--cream);
- background-image:linear-gradient(rgba(255,250,241,.90),rgba(255,250,241,.90)),url("assets/brand-pattern.svg");
- background-size:auto,420px 280px;
+ background-image:linear-gradient(rgba(255,250,241,.78),rgba(255,250,241,.78)),url("assets/brand-pattern.svg");
+ background-size:auto,360px 240px;
  background-repeat:repeat,repeat;
  background-position:0 0,center top;
 }
