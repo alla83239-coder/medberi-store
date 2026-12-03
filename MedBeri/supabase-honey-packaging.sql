@@ -2,14 +2,16 @@
 -- products.price remains the price for the product's existing products.weight pack.
 -- New pack prices are calculated proportionally from that base pack weight.
 create or replace function public.medberi_weight_grams(p_weight text)
-returns integer language sql immutable
-as $
+returns integer
+language sql
+immutable
+as $medberi$
   select case
     when nullif(regexp_replace(coalesce(p_weight,''),'[^0-9.]','','g'),'') is null then 0
     when lower(coalesce(p_weight,'')) like '%кг%' then round(regexp_replace(p_weight,'[^0-9.]','','g')::numeric*1000)::integer
     else round(regexp_replace(p_weight,'[^0-9.]','','g')::numeric)::integer
   end;
-$;
+$medberi$;
 revoke all on function public.medberi_weight_grams(text) from public;
 
 alter table public.order_items add column if not exists weight_g integer not null default 0;
