@@ -41,7 +41,7 @@ begin
  if exists(select 1 from jsonb_to_recordset(p_items) as x(product_id text,weight_g integer,quantity integer)
    where nullif(trim(product_id),'') is null or quantity is null or quantity<1 or quantity>99 or weight_g is null) then raise exception 'Invalid product, pack size or quantity';end if;
  if exists(select 1 from jsonb_to_recordset(p_items) as x(product_id text,weight_g integer,quantity integer)
-   join public.products p on p.id=x.product_id where lower(p.category)='мёд' and x.weight_g not in (250,300,350,450,500,650,750,1000)) then raise exception 'Invalid honey pack size';end if;
+   join public.products p on p.id=x.product_id where lower(p.category)='мёд' and (x.weight_g not in (250,300,350,450,500,650,750,1000) or public.medberi_weight_grams(p.weight)<=0)) then raise exception 'Invalid honey pack size or product base weight';end if;
  if exists(select 1 from jsonb_to_recordset(p_items) as x(product_id text,weight_g integer,quantity integer)
    join public.products p on p.id=x.product_id where lower(p.category)<>'мёд' and x.weight_g<>0) then raise exception 'Pack size is only valid for honey';end if;
  with requested as(select product_id,weight_g,sum(quantity)::integer quantity from jsonb_to_recordset(p_items) as x(product_id text,weight_g integer,quantity integer) group by product_id,weight_g)
