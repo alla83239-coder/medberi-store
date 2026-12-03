@@ -727,3 +727,31 @@ body{
  .site-footer .brand-logo{width:190px}
  .nav{gap:10px}
 }
+
+
+/* Brand system: subtle repeating botanical pattern across page backgrounds */
+body{
+ background-color:var(--cream);
+ background-image:linear-gradient(rgba(255,250,241,.90),rgba(255,250,241,.90)),url("assets/brand-pattern.svg");
+ background-size:auto,420px 280px;
+ background-repeat:repeat,repeat;
+ background-position:0 0,center top;
+}
+/* Keep rating bees optically centered inside every rating control */
+.criterion-scale .mini-rating{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex:0 0 36px;
+ padding:0;
+ line-height:0;
+}
+.criterion-scale .mini-rating .rating-svg{
+ display:block;
+ width:21px;
+ height:21px;
+ flex:0 0 21px;
+ margin:0;
+ overflow:visible;
+ vertical-align:middle;
+}
