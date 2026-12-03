@@ -686,6 +686,32 @@ body{
  opacity:.13;mix-blend-mode:screen;
 }
 .hero-panel .hero-copy{position:relative;z-index:1}
+
+/* Brand identity: a subtle repeating pattern across the full page */
+body{
+ background-color:var(--cream);
+ background-image:linear-gradient(rgba(255,250,241,.88),rgba(255,250,241,.88)),url("assets/brand-pattern.svg");
+ background-size:auto,520px 360px;
+ background-repeat:repeat;
+ background-attachment:fixed;
+}
+/* Center the bee and other brand symbols precisely inside rating buttons */
+.criterion-scale .mini-rating,
+.icon-rating .rating-choice{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ vertical-align:middle;
+ line-height:0!important;
+ padding:0!important;
+}
+.criterion-scale .mini-rating{flex:0 0 36px;width:36px;height:36px}
+.criterion-scale .mini-rating .rating-svg,
+.icon-rating .rating-choice .rating-svg{
+ display:block!important;flex:0 0 21px;width:21px!important;height:21px!important;
+ margin:0!important;padding:0!important;overflow:visible;vertical-align:middle;
+}
+
 .page-hero{
  background-image:linear-gradient(90deg,rgba(255,250,241,.92),rgba(255,250,241,.72)),url("assets/brand-pattern.svg");
  background-size:auto,360px 240px;background-repeat:no-repeat,repeat;
