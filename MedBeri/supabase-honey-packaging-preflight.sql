@@ -7,10 +7,20 @@ select
   name,
   category,
   weight,
-  public.medberi_weight_grams(weight) as parsed_weight_g,
+  case
+    when nullif(replace(regexp_replace(coalesce(weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
+    when lower(coalesce(weight,'')) like '%кг%'
+      then round(replace(regexp_replace(weight,'[^0-9,.]','','g'),',','.')::numeric*1000)::integer
+    else round(replace(regexp_replace(weight,'[^0-9,.]','','g'),',','.')::numeric)::integer
+  end as parsed_weight_g,
   case
     when lower(coalesce(category,'')) <> 'мёд' then 'not_honey_category'
-    when public.medberi_weight_grams(weight) <= 0 then 'BLOCK: unknown base weight'
+    when case
+    when nullif(replace(regexp_replace(coalesce(weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
+    when lower(coalesce(weight,'')) like '%кг%'
+      then round(replace(regexp_replace(weight,'[^0-9,.]','','g'),',','.')::numeric*1000)::integer
+    else round(replace(regexp_replace(weight,'[^0-9,.]','','g'),',','.')::numeric)::integer
+  end <= 0 then 'BLOCK: unknown base weight'
     else 'ok'
   end as migration_status
 from public.products
@@ -25,12 +35,27 @@ select
   oi.product_id,
   p.name,
   p.weight,
-  public.medberi_weight_grams(p.weight) as parsed_weight_g
+  case
+    when nullif(replace(regexp_replace(coalesce(p.weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
+    when lower(coalesce(p.weight,'')) like '%кг%'
+      then round(replace(regexp_replace(p.weight,'[^0-9,.]','','g'),',','.')::numeric*1000)::integer
+    else round(replace(regexp_replace(p.weight,'[^0-9,.]','','g'),',','.')::numeric)::integer
+  end as parsed_weight_g
 from public.order_items oi
 join public.products p on p.id = oi.product_id
 where lower(coalesce(p.category,'')) = 'мёд'
-  and public.medberi_weight_grams(p.weight) > 0
-  and public.medberi_weight_grams(p.weight) not in (0,250,300,350,450,500,650,750,1000)
+  and case
+    when nullif(replace(regexp_replace(coalesce(p.weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
+    when lower(coalesce(p.weight,'')) like '%кг%'
+      then round(replace(regexp_replace(p.weight,'[^0-9,.]','','g'),',','.')::numeric*1000)::integer
+    else round(replace(regexp_replace(p.weight,'[^0-9,.]','','g'),',','.')::numeric)::integer
+  end > 0
+  and case
+    when nullif(replace(regexp_replace(coalesce(p.weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
+    when lower(coalesce(p.weight,'')) like '%кг%'
+      then round(replace(regexp_replace(p.weight,'[^0-9,.]','','g'),',','.')::numeric*1000)::integer
+    else round(replace(regexp_replace(p.weight,'[^0-9,.]','','g'),',','.')::numeric)::integer
+  end not in (0,250,300,350,450,500,650,750,1000)
 order by p.name;
 
 -- 3) Historical honey order lines with an unparseable base weight.
@@ -44,7 +69,12 @@ select
 from public.order_items oi
 join public.products p on p.id = oi.product_id
 where lower(coalesce(p.category,'')) = 'мёд'
-  and public.medberi_weight_grams(p.weight) <= 0
+  and case
+    when nullif(replace(regexp_replace(coalesce(p.weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
+    when lower(coalesce(p.weight,'')) like '%кг%'
+      then round(replace(regexp_replace(p.weight,'[^0-9,.]','','g'),',','.')::numeric*1000)::integer
+    else round(replace(regexp_replace(p.weight,'[^0-9,.]','','g'),',','.')::numeric)::integer
+  end <= 0
 order by p.name;
 
 -- 4) Cart primary key and existing rows (read-only).
