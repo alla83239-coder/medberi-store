@@ -439,3 +439,9 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .admin-guide-warning{margin-top:18px;padding:18px 20px;border:1px solid #e8c98d;border-radius:14px;background:#fff5df}
 .admin-guide-warning h3{margin:0 0 8px;font-size:15px}.admin-guide-warning p{margin:7px 0;color:#705b43;font-size:12px;line-height:1.7}
 @media(max-width:760px){.admin-guide-grid{grid-template-columns:1fr}.admin-guide-card{padding:16px}.admin-guide-card .btn3d{width:100%}}
+
+/* Honey pack-size selector */
+.pack-choice{display:grid;gap:6px;margin:12px 0;color:var(--muted);font-size:10px;font-weight:700}
+.pack-choice select{width:100%;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fffdf8;color:var(--ink);font:inherit}
+.detail-pack-choice{max-width:320px}
+.detail-pack-choice .detail-price{margin:4px 0 0}
