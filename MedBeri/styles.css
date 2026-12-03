@@ -678,9 +678,14 @@ body{
 .site-footer .brand-logo{content:url("assets/logo-horizontal-light.svg");width:245px;max-height:66px}
 .brand-symbol{display:none}
 .hero-panel{
- background-image:linear-gradient(90deg,rgba(255,250,241,.96) 0%,rgba(255,250,241,.78) 46%,rgba(255,250,241,.12) 100%),url("assets/brand-pattern.svg");
- background-size:auto,360px 240px;background-repeat:no-repeat,repeat;
+ background:linear-gradient(90deg,rgba(37,27,19,.93) 0%,rgba(57,39,25,.72) 42%,rgba(57,39,25,.10) 100%),url('https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=1900&q=88') center/cover;
 }
+.hero-panel:before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:url("assets/brand-pattern.svg") center/360px 240px repeat;
+ opacity:.13;mix-blend-mode:screen;
+}
+.hero-panel .hero-copy{position:relative;z-index:1}
 .page-hero{
  background-image:linear-gradient(90deg,rgba(255,250,241,.92),rgba(255,250,241,.72)),url("assets/brand-pattern.svg");
  background-size:auto,360px 240px;background-repeat:no-repeat,repeat;
