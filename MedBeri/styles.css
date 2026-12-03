@@ -449,3 +449,90 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 
 /* Packaging is unavailable until the product's base weight is confirmed. */
 .pack-unavailable{margin:.5rem 0;color:var(--muted,#6b7280);font-size:.9rem}.add-btn:disabled,.btn3d:disabled{opacity:.45;cursor:not-allowed;}
+
+
+/* MedBeri brand system — floral warmth, refined details, consistent UI */
+:root{
+  --honey:#d6a342;
+  --chocolate:#392719;
+  --vanilla:#fffaf1;
+  --taupe:#897966;
+  --olive-leaf:#72794d;
+  --petal:#f4e8d2;
+}
+.brand-symbol{
+  position:relative;
+  isolation:isolate;
+  border:1px solid #e8c98f;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,#fff8e7 0 25%,#f4dfb2 26% 62%,#d7a54c 63% 100%);
+  box-shadow:inset 0 2px 4px #fff9,0 3px 0 #9c6a27,0 7px 15px #7d4d1920;
+  color:#8d5b1d;
+  font-size:25px;
+}
+.brand-symbol:after{
+  content:"";
+  position:absolute;
+  width:7px;height:7px;
+  right:4px;bottom:5px;
+  border-radius:70% 30% 70% 30%;
+  background:var(--olive-leaf);
+  transform:rotate(-25deg);
+  z-index:-1;
+}
+.nav-links a{position:relative;padding:8px 0}
+.nav-links a.active:after,.nav-links a:hover:after{
+  content:"";
+  position:absolute;left:0;right:0;bottom:1px;height:2px;
+  border-radius:2px;background:linear-gradient(90deg,#d6a342,#edcf8e);
+}
+.section-head h2{position:relative}
+.section-head h2:after{
+  content:"";
+  display:block;width:44px;height:3px;margin-top:12px;
+  border-radius:4px;background:linear-gradient(90deg,var(--honey),#f0d7a5);
+}
+.category-card,.benefit,.home-review-card,.contact-card,.delivery-card{
+  box-shadow:0 7px 22px #4c32150b;
+}
+.category-card{position:relative}
+.category-card:after{
+  content:"✿";
+  position:absolute;right:12px;top:10px;
+  color:#d5a14a;opacity:.0;font-size:13px;
+  transition:opacity .2s,transform .2s;
+}
+.category-card:hover:after{opacity:.8;transform:rotate(18deg)}
+.product-tag{
+  border:1px solid #ecd7ad;
+  box-shadow:0 2px 8px #4c321511;
+}
+.btn3d{letter-spacing:.01em}
+.text-link{transition:color .18s,border-color .18s}
+.text-link:hover{color:#704318;border-color:#a96d20}
+.promo,.home-offers-aside,.delivery-help{
+  position:relative;
+}
+.promo:after{
+  content:"✿  ·  ❧";
+  position:absolute;right:24px;bottom:15px;
+  color:#bd8a39;opacity:.62;font-size:18px;letter-spacing:8px;
+  pointer-events:none;
+}
+.site-footer{position:relative;overflow:hidden}
+.site-footer:before{
+  content:"✿   ❧   ✿";
+  position:absolute;right:4%;top:20px;
+  color:#e4c78e;opacity:.16;font-size:44px;letter-spacing:10px;
+  pointer-events:none;
+}
+.site-footer .brand-symbol{background:linear-gradient(145deg,#f6dfad,#b9822c);color:#fff}
+.round-btn:focus-visible,.btn3d:focus-visible,.text-link:focus-visible,.nav a:focus-visible{
+  outline:3px solid #c38b35;outline-offset:3px;
+}
+@media(max-width:760px){
+  .brand-symbol{width:39px;height:39px;font-size:22px}
+  .section-head h2:after{margin-top:9px}
+  .promo:after{right:14px;bottom:10px;font-size:15px}
+  .site-footer:before{font-size:30px;right:2%;top:12px}
+}
