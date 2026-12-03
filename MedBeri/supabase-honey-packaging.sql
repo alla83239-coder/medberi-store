@@ -1,5 +1,17 @@
 -- Honey pack-size support for MedBeri. Apply in Supabase SQL Editor after backing up the database.
--- Honey prices in products.price are treated as prices per 1 kg.
+-- products.price remains the price for the product's existing products.weight pack.
+-- New pack prices are calculated proportionally from that base pack weight.
+create or replace function public.medberi_weight_grams(p_weight text)
+returns integer language sql immutable
+as $
+  select case
+    when nullif(regexp_replace(coalesce(p_weight,''),'[^0-9.]','','g'),'') is null then 0
+    when lower(coalesce(p_weight,'')) like '%кг%' then round(regexp_replace(p_weight,'[^0-9.]','','g')::numeric*1000)::integer
+    else round(regexp_replace(p_weight,'[^0-9.]','','g')::numeric)::integer
+  end;
+$;
+revoke all on function public.medberi_weight_grams(text) from public;
+
 alter table public.order_items add column if not exists weight_g integer not null default 0;
 alter table public.user_cart_items add column if not exists weight_g integer not null default 0;
 alter table public.user_cart_items drop constraint if exists user_cart_items_pkey;
@@ -33,7 +45,7 @@ begin
  if exists(select 1 from jsonb_to_recordset(p_items) as x(product_id text,weight_g integer,quantity integer)
    join public.products p on p.id=x.product_id where lower(p.category)<>'мёд' and x.weight_g<>0) then raise exception 'Pack size is only valid for honey';end if;
  with requested as(select product_id,weight_g,sum(quantity)::integer quantity from jsonb_to_recordset(p_items) as x(product_id text,weight_g integer,quantity integer) group by product_id,weight_g)
- select count(*)::integer,count(p.id)::integer,coalesce(sum(case when lower(p.category)='мёд' then p.price*r.weight_g/1000.0 else p.price end*r.quantity),0)
+ select count(*)::integer,count(p.id)::integer,coalesce(sum(case when lower(p.category)='мёд' then p.price*r.weight_g/public.medberi_weight_grams(p.weight) else p.price end*r.quantity),0)
  into v_requested_count,v_valid_count,v_subtotal from requested r left join public.products p on p.id=r.product_id and p.active=true;
  if v_requested_count=0 or v_requested_count<>v_valid_count then raise exception 'Product not found or unavailable';end if;
  select coalesce(sum(r.quantity),0),coalesce(max(p.price),0) into v_gift_qty,v_gift_price
@@ -48,7 +60,7 @@ begin
  values(v_user_id,trim(p_customer_name),trim(p_phone),nullif(trim(p_email),''),p_delivery_method,p_delivery_address,p_customer_comment,v_subtotal,v_discount,v_delivery_fee,v_total,p_desired_date,p_desired_slot)
  returning id,order_number into v_order_id,v_order_number;
  insert into public.order_items(order_id,product_id,product_name,unit_price,quantity,weight_g)
- select v_order_id,p.id,p.name,case when lower(p.category)='мёд' then round(p.price*r.weight_g/1000.0,2) else p.price end,r.quantity,r.weight_g
+ select v_order_id,p.id,p.name,case when lower(p.category)='мёд' then round(p.price*r.weight_g/public.medberi_weight_grams(p.weight),2) else p.price end,r.quantity,r.weight_g
  from (select product_id,weight_g,sum(quantity)::integer quantity from jsonb_to_recordset(p_items) as x(product_id text,weight_g integer,quantity integer) group by product_id,weight_g) r
  join public.products p on p.id=r.product_id and p.active=true;
  delete from public.user_cart_items where user_id=v_user_id;
