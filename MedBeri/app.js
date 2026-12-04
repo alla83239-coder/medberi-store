@@ -157,3 +157,30 @@ async function loadSupabaseCatalog(){
 function showCatalogLoadNotice(message){var host=document.querySelector("[data-catalog-status]");if(!host)return;host.textContent=message;host.hidden=!message;}
 function changeQty(key,d){var row=cartRows().find(function(x){return x.key===key;});if(!row)return;cart[key]=(cart[key]||0)+d;if(cart[key]<=0)delete cart[key];saveStore('medberi-cart',cart);updateHeader();if(cart[key])syncCartItem(row.id,row.weight,cart[key]);else if(medberiDb)medberiDb.auth.getUser().then(function(r){if(r.data.user)medberiDb.from('user_cart_items').delete().eq('user_id',r.data.user.id).eq('product_id',row.id).eq('weight_g',row.weight||0)});renderCart()}
 document.addEventListener('DOMContentLoaded',async function(){updateHeader();renderProducts();renderProduct();var host=document.querySelector('[data-cart-list]');if(host)host.innerHTML='<div class="empty-state">Загружаем содержимое корзины…</div>';await loadSupabaseCatalog();try{await syncCartWithAccount();}catch(e){}renderCart();renderPromotions();document.addEventListener('submit',function(e){if(e.target&&e.target.id==='checkout-form')submitCheckout(e)});document.querySelectorAll('[data-search]').forEach(function(x){x.addEventListener('input',renderProducts)});document.querySelectorAll('[data-sort]').forEach(function(x){x.addEventListener('change',renderProducts)});});
+
+
+/* Optional background music — starts only after an explicit visitor action */
+function initBrandMusic(){
+ if(document.querySelector('.brand-music'))return;
+ var audio=document.createElement('audio');
+ audio.className='brand-music-audio';
+ audio.preload='none';
+ audio.loop=true;
+ audio.volume=.22;
+ audio.src='https://ccmixter.org/content/SkyeJordan/SkyeJordan_-_Start_Each_Day_with_Love_(Tranquil_Mix).mp3';
+ audio.setAttribute('aria-hidden','true');
+ var wrap=document.createElement('div');
+ wrap.className='brand-music';
+ wrap.innerHTML='<button class="brand-music-toggle" type="button" aria-pressed="false"><span class="brand-music-icon" aria-hidden="true">♫</span><span class="brand-music-label">Включить музыку</span></button><a class="brand-music-credit" href="https://dig.ccmixter.org/files/SkyeJordan/70161" target="_blank" rel="noopener noreferrer">Музыка: Skye Jordan · CC BY-NC 3.0</a>';
+ var button=wrap.querySelector('button'),label=wrap.querySelector('.brand-music-label');
+ function setState(on){button.setAttribute('aria-pressed',String(on));label.textContent=on?'Выключить музыку':'Включить музыку';wrap.classList.toggle('is-playing',on);}
+ button.addEventListener('click',async function(){
+  if(!audio.paused){audio.pause();setState(false);try{localStorage.setItem('medberi-music','off')}catch(e){}return;}
+  try{await audio.play();setState(true);try{localStorage.setItem('medberi-music','on')}catch(e){}}
+  catch(e){setState(false);label.textContent='Музыка недоступна';}
+ });
+ audio.addEventListener('ended',function(){setState(false)});
+ audio.addEventListener('error',function(){setState(false);label.textContent='Музыка недоступна'});
+ document.body.appendChild(audio);document.body.appendChild(wrap);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initBrandMusic);else initBrandMusic();
