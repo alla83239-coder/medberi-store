@@ -875,3 +875,48 @@ body{font-size:14px}
 .news-card time,.promotion-dates,.brand-music-credit{
  font-size:10px;color:#705b43;
 }
+
+
+/* MedBeri: stronger honey-gold gradient card frames and readable typography */
+.product-card,.category-card,.promotion-card,.news-card,.home-review-card,
+.contact-card,.delivery-card,.team-card,.quality-story,.storefront-card,
+.reviews-intro,.review-form-card,.reviews-empty,.account-panel,.auth-card,
+.support-card,.cart-item,.checkout-area,.filters,.contact-map,.benefit,
+.detail-image,.review-note,.criteria-box,.rating-section{
+  border:2px solid transparent !important;
+  background-image:linear-gradient(#fffdf8,#fffdf8),linear-gradient(135deg,#f7e6b4 0%,#d6a342 42%,#b87925 72%,#f2d58f 100%);
+  background-origin:border-box;
+  background-clip:padding-box,border-box;
+  box-shadow:0 6px 18px rgba(57,39,25,.075);
+}
+.product-card,.category-card,.promotion-card,.news-card,.home-review-card,
+.contact-card,.delivery-card,.team-card,.account-panel,.cart-item,.benefit{
+  border-radius:18px;
+}
+/* The photo and content layers remain above the card's gradient frame. */
+.product-photo,.category-photo,.promotion-photo,.news-photo{position:relative}
+.product-body h3,.category-card b,.promotion-card h3,.news-card h3,
+.home-review-card b,.benefit b,.contact-card h3,.team-card h3,
+.detail-info h1,.section h2,.page-hero h1{
+  color:#392719;
+}
+.product-body p,.category-card small,.promotion-card p,.news-card p,
+.home-review-card p,.benefit p,.contact-card p,.team-card p,
+.detail-info p,.lead,.breadcrumbs,.form-hint,.catalog-status,
+.account-order small,.admin-note{
+  color:#59432e !important;
+  font-size:13px !important;
+  line-height:1.75;
+}
+.product-type,.product-tag,.kicker,.text-link{font-size:11px}
+.product-body h3,.category-card b,.promotion-card h3,.news-card h3{font-size:14px}
+.price{font-size:17px}
+.brand-caption,.nav-links a,.announce,.breadcrumbs,.form-hint{font-size:11px}
+.brand-music-label{font-size:14px}
+@media(max-width:620px){
+ .product-body p,.category-card small,.promotion-card p,.news-card p,
+ .home-review-card p,.benefit p,.contact-card p,.team-card p,.detail-info p{
+   font-size:12px !important;
+ }
+ .product-body h3,.category-card b,.promotion-card h3,.news-card h3{font-size:13px}
+}
