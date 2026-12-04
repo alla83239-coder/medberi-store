@@ -1234,3 +1234,22 @@ body, body button, body input, body select, body textarea {
 @media(max-width:620px){
   .product-body p{font-size:9px!important;line-height:1.45!important;max-height:4.35em!important}
 }
+
+
+/* Definitive product description size: override later global card typography. */
+html body main .product-card .product-body p{
+  font-size:10px!important;
+  line-height:1.4!important;
+  -webkit-line-clamp:unset!important;
+  max-height:none!important;
+  min-height:0!important;
+  overflow:visible!important;
+  display:block!important;
+  margin:0 0 7px!important;
+}
+@media(max-width:620px){
+  html body main .product-card .product-body p{
+    font-size:9px!important;
+    line-height:1.4!important;
+  }
+}
