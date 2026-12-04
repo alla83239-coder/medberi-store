@@ -1297,3 +1297,107 @@ body main .category-card small{
   background:#d6a342!important;
   color:#24170d!important;
 }
+
+
+/* === Final storefront readability + equal product card geometry === */
+html body main .product-grid{
+  display:grid!important;
+  align-items:stretch!important;
+  grid-auto-rows:1fr!important;
+  gap:16px!important;
+}
+html body main .product-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-self:stretch!important;
+  height:100%!important;
+  min-height:0!important;
+  background:#fffdf8!important;
+  color:#302116!important;
+}
+html body main .product-card .product-photo{
+  flex:0 0 165px!important;
+  height:165px!important;
+  min-height:165px!important;
+  overflow:hidden!important;
+}
+html body main .product-card .product-photo img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+html body main .product-card .product-body{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  padding:12px 13px 13px!important;
+  color:#302116!important;
+}
+html body main .product-card .product-body h3{
+  min-height:2.7em!important;
+  max-height:2.7em!important;
+  overflow:hidden!important;
+  color:#302116!important;
+  font-size:14px!important;
+  line-height:1.35!important;
+}
+html body main .product-card .product-body p{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:3!important;
+  min-height:4.2em!important;
+  max-height:4.2em!important;
+  overflow:hidden!important;
+  color:#493523!important;
+  font-size:10px!important;
+  line-height:1.4!important;
+}
+html body main .product-card .product-body .pack-choice{
+  margin-top:auto!important;
+  padding-top:7px!important;
+  color:#493523!important;
+}
+html body main .product-card .product-foot{
+  margin-top:8px!important;
+  min-height:38px!important;
+  align-items:center!important;
+}
+
+/* Strong, consistent contrast across the patterned storefront. */
+html body main .section-head h2,
+html body main .section h2,
+html body main .page-hero h1,
+html body main .product-body h3,
+html body main .category-card b,
+html body main .filters h3{
+  color:#2f2015!important;
+}
+html body main p,
+html body main li,
+html body main small,
+html body main label,
+html body main .lead,
+html body main .form-hint,
+html body main .breadcrumbs,
+html body main .category-card small,
+html body main .product-body p{
+  color:#493523!important;
+}
+html body main .hero-panel .hero-copy,
+html body main .hero-panel .hero-copy h1,
+html body main .hero-panel .hero-copy p{
+  color:#fffdf5!important;
+  text-shadow:0 2px 6px rgba(20,12,5,.9)!important;
+}
+html body main .hero-panel .hero-copy .eyebrow{
+  color:#ffdf9a!important;
+}
+@media(max-width:620px){
+  html body main .product-card .product-photo{
+    flex-basis:140px!important;height:140px!important;min-height:140px!important;
+  }
+  html body main .product-card .product-body h3{font-size:12px!important}
+  html body main .product-card .product-body p{font-size:9px!important}
+}
