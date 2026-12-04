@@ -1094,3 +1094,70 @@ main .filters h3{
     font-size:12px !important;
   }
 }
+
+
+/* === Final high-specificity visual rules: match the supplied reference === */
+html, body {
+  background-color: #fffaf1 !important;
+}
+body {
+  background-image: url("assets/brand-pattern.svg") !important;
+  background-repeat: repeat !important;
+  background-position: 0 0 !important;
+  background-size: 360px 240px !important;
+  background-attachment: fixed !important;
+}
+/* The top intro area in the reference has the same motif, softly veiled. */
+body .page-hero {
+  background-image: linear-gradient(rgba(255,250,241,.78),rgba(255,250,241,.78)),url("assets/brand-pattern.svg") !important;
+  background-size: auto,360px 240px !important;
+  background-position: 0 0,0 0 !important;
+  background-repeat: repeat,repeat !important;
+}
+
+/* High-specificity typography overrides the earlier component-level small sizes. */
+main p:not(#medberi-no-match),
+main li:not(#medberi-no-match),
+main .lead:not(#medberi-no-match),
+main .form-hint:not(#medberi-no-match),
+main .filter-option:not(#medberi-no-match),
+main .review-consent:not(#medberi-no-match),
+main .criteria-box:not(#medberi-no-match),
+main .criterion-row:not(#medberi-no-match) {
+  font-size: 15px !important;
+  line-height: 1.75 !important;
+  color: #59432e !important;
+}
+main small:not(#medberi-no-match),
+main time:not(#medberi-no-match),
+main .breadcrumbs:not(#medberi-no-match),
+main .product-type:not(#medberi-no-match),
+main .product-tag:not(#medberi-no-match),
+main .demo-label:not(#medberi-no-match) {
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+main label:not(#medberi-no-match),
+main .review-label:not(#medberi-no-match) {
+  font-size: 14px !important;
+}
+main input:not([type="checkbox"]):not([type="radio"]),
+main select,
+main textarea,
+main button,
+main .btn3d,
+main .btn-outline {
+  font-size: 14px !important;
+}
+main h2:not(#medberi-no-match) { line-height: 1.25 !important; }
+main h3:not(#medberi-no-match) { font-size: 17px !important; line-height: 1.35 !important; }
+body, body button, body input, body select, body textarea {
+  font-family: "Montserrat", Arial, sans-serif !important;
+}
+.site-footer p, .site-footer a { font-size: 13px !important; }
+@media(max-width:760px) {
+  main p:not(#medberi-no-match), main li:not(#medberi-no-match),
+  main .lead:not(#medberi-no-match), main .form-hint:not(#medberi-no-match) {
+    font-size: 14px !important;
+  }
+}
