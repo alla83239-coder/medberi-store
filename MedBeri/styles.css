@@ -1253,3 +1253,47 @@ html body main .product-card .product-body p{
     line-height:1.4!important;
   }
 }
+
+
+/* Legibility pass: strong contrast on patterned background and hero photography. */
+body main:not(.hero) p,
+body main:not(.hero) li,
+body main .lead,
+body main .category-card b,
+body main .category-card small,
+body main .product-body p,
+body main .product-body h3,
+body main .text-link{
+  color:#382719!important;
+}
+body main .hero-panel .hero-copy,
+body main .hero-panel .hero-copy .eyebrow,
+body main .hero-panel .hero-copy h1,
+body main .hero-panel .hero-copy p{
+  color:#fffaf0!important;
+  text-shadow:0 2px 5px rgba(30,18,8,.78)!important;
+}
+body main .hero-panel .hero-copy .eyebrow{
+  color:#f6d58f!important;
+}
+body main .hero-panel .hero-copy p{
+  font-size:15px!important;
+  line-height:1.65!important;
+  font-weight:500!important;
+  max-width:440px!important;
+}
+body main .section-head h2,
+body main .section h2,
+body main .category-card b{
+  color:#352316!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+}
+body main .section-head .lead,
+body main .category-card small{
+  color:#4c3826!important;
+  font-weight:500!important;
+}
+::selection{
+  background:#d6a342!important;
+  color:#24170d!important;
+}
