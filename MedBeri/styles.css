@@ -800,6 +800,9 @@ body{
 .brand-music-toggle:hover{background:#513a27}
 .brand-music-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#d6a342;color:#392719;font-size:17px}
 .brand-music.is-playing .brand-music-icon{animation:brandMusicPulse 1.8s ease-in-out infinite}
-.brand-music-credit{font-size:9px;color:#897966;text-decoration:none;background:#fffaf1d9;padding:2px 6px;border-radius:6px}
+.brand-music-credit{font-size:9px;color:#897966;background:#fffaf1eF;padding:4px 7px;border-radius:6px;max-width:290px}
+.brand-music-credit summary{cursor:pointer;text-align:right;font-weight:600}
+.brand-music-credit .attribution-block{padding:7px 3px;line-height:1.45}
+.brand-music-credit a{color:#72501f}
 @keyframes brandMusicPulse{50%{transform:scale(1.12)}}
 @media(max-width:600px){.brand-music{right:12px;bottom:12px}.brand-music-toggle{padding:9px 13px}}
