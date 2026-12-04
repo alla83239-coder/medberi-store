@@ -177,7 +177,7 @@ function initBrandMusic(){
  wrap.innerHTML='<button class="brand-music-toggle" type="button" aria-pressed="false"><span class="brand-music-icon" aria-hidden="true">♫</span><span class="brand-music-label">Включить музыку</span></button>';
  var button=wrap.querySelector('button'),label=wrap.querySelector('.brand-music-label'),fallback=false;
  function setState(on){button.setAttribute('aria-pressed',String(on));label.textContent=on?'Выключить музыку':'Включить музыку';wrap.classList.toggle('is-playing',on);}
- function showFallback(){setState(false);fallback=true;label.textContent='Открыть музыку на ccMixter';button.setAttribute('aria-label','Открыть музыку на ccMixter');}
+ function showFallback(){setState(false);fallback=true;label.textContent='Открыть аудиофайл';button.setAttribute('aria-label','Открыть аудиофайл');}
  button.addEventListener('click',async function(){
   if(fallback){window.open(trackPage,'_blank','noopener,noreferrer');return;}
   if(!audio.paused){audio.pause();setState(false);try{localStorage.setItem('medberi-music','off')}catch(e){}return;}
