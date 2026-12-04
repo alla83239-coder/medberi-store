@@ -806,3 +806,21 @@ body{
 .brand-music-credit a{color:#72501f}
 @keyframes brandMusicPulse{50%{transform:scale(1.12)}}
 @media(max-width:600px){.brand-music{right:12px;bottom:12px}.brand-music-toggle{padding:9px 13px}}
+
+
+/* Softer floral watermark: keep the brand pattern in the background, never competing with content */
+body{
+  background-image:linear-gradient(rgba(255,250,241,.965),rgba(255,250,241,.965)),url("assets/brand-pattern.svg")!important;
+  background-size:auto,520px 360px!important;
+  background-position:0 0,center top!important;
+  background-repeat:repeat,repeat!important;
+  background-attachment:fixed!important;
+}
+.page-hero{
+  background-image:linear-gradient(90deg,rgba(255,250,241,.97),rgba(255,250,241,.94)),url("assets/brand-pattern.svg")!important;
+  background-size:auto,520px 360px!important;
+}
+.promo{
+  background-image:linear-gradient(110deg,rgba(255,250,241,.985),rgba(255,250,241,.96)),url("assets/brand-pattern.svg")!important;
+  background-size:auto,460px 320px!important;
+}
