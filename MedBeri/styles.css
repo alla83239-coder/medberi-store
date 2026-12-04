@@ -1161,3 +1161,63 @@ body, body button, body input, body select, body textarea {
     font-size: 14px !important;
   }
 }
+
+
+/* Compact product cards: less empty space, consistent image and control rhythm. */
+.product-grid{
+  align-items:start!important;
+  grid-auto-rows:auto!important;
+  gap:14px!important;
+}
+.product-card{
+  height:auto!important;
+  min-height:0!important;
+}
+.product-photo{
+  flex:0 0 165px!important;
+  height:165px!important;
+  min-height:0!important;
+}
+.product-body{
+  flex:0 0 auto!important;
+  padding:11px 13px 13px!important;
+  gap:0!important;
+}
+.product-type{margin:0 0 3px!important;font-size:9px!important}
+.product-body h3{margin:3px 0 5px!important;font-size:13px!important;line-height:1.35!important}
+.product-body p{
+  -webkit-line-clamp:2!important;
+  min-height:0!important;
+  max-height:2.9em!important;
+  margin:0 0 7px!important;
+  line-height:1.45!important;
+  font-size:11px!important;
+}
+.product-body .pack-choice{
+  gap:3px!important;
+  margin:5px 0 7px!important;
+  font-size:10px!important;
+}
+.product-body .pack-choice select{
+  min-height:32px!important;
+  padding:5px 9px!important;
+  font-size:11px!important;
+}
+.product-foot{
+  margin-top:5px!important;
+  padding-top:7px!important;
+  gap:7px!important;
+}
+.product-foot .price{font-size:14px!important;line-height:1.2!important}
+.product-foot .price small{font-size:10px!important}
+.product-qty{height:34px!important;min-height:34px!important}
+.product-qty button{width:27px!important;height:27px!important;flex-basis:27px!important}
+.product-qty output{font-size:12px!important}
+.add-btn{width:34px!important;height:34px!important}
+@media(max-width:620px){
+ .product-photo{flex-basis:140px!important;height:140px!important}
+ .product-body{padding:9px 10px 11px!important}
+ .product-body h3{font-size:12px!important}
+ .product-body p{font-size:10px!important}
+ .product-foot{grid-template-columns:minmax(0,1fr) auto!important}
+}
