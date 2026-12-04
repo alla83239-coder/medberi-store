@@ -781,3 +781,14 @@ body{
  overflow:visible;
  vertical-align:middle;
 }
+
+
+/* Final site-wide brand pattern: use the actual repeat tile without a cream wash */
+html,body{background-color:#fffaf1!important}
+body{
+ background-image:url("assets/brand-pattern.svg")!important;
+ background-size:360px 240px!important;
+ background-position:0 0!important;
+ background-repeat:repeat!important;
+ background-attachment:fixed!important;
+}
