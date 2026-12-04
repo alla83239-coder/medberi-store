@@ -159,9 +159,12 @@ function changeQty(key,d){var row=cartRows().find(function(x){return x.key===key
 document.addEventListener('DOMContentLoaded',async function(){updateHeader();renderProducts();renderProduct();var host=document.querySelector('[data-cart-list]');if(host)host.innerHTML='<div class="empty-state">Загружаем содержимое корзины…</div>';await loadSupabaseCatalog();try{await syncCartWithAccount();}catch(e){}renderCart();renderPromotions();document.addEventListener('submit',function(e){if(e.target&&e.target.id==='checkout-form')submitCheckout(e)});document.querySelectorAll('[data-search]').forEach(function(x){x.addEventListener('input',renderProducts)});document.querySelectorAll('[data-sort]').forEach(function(x){x.addEventListener('change',renderProducts)});});
 
 
-/* Optional background music — starts only after an explicit visitor action */
+/* Optional background music — starts only after an explicit visitor action.
+   ccMixter protects direct audio links against hotlinking, so provide the track page
+   as a reliable manual fallback when the browser cannot stream the MP3. */
 function initBrandMusic(){
  if(document.querySelector('.brand-music'))return;
+ var trackPage='https://ccmixter.org/files/SkyeJordan/70161';
  var audio=document.createElement('audio');
  audio.className='brand-music-audio';
  audio.preload='none';
@@ -171,16 +174,17 @@ function initBrandMusic(){
  audio.setAttribute('aria-hidden','true');
  var wrap=document.createElement('div');
  wrap.className='brand-music';
- wrap.innerHTML='<button class="brand-music-toggle" type="button" aria-pressed="false"><span class="brand-music-icon" aria-hidden="true">♫</span><span class="brand-music-label">Включить музыку</span></button><details class="brand-music-credit"><summary>Об авторстве</summary><div class="attribution-block"><a href="https://dig.ccmixter.org/files/SkyeJordan/70161" target="_blank" rel="noopener noreferrer">Start Each Day with Love (Tranquil Mix)</a> by Skye Jordan (c) copyright 2025 Licensed under a Creative Commons <a href="http://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noopener noreferrer">Attribution Noncommercial (3.0)</a> license.</div></details>';
- var button=wrap.querySelector('button'),label=wrap.querySelector('.brand-music-label');
+ wrap.innerHTML='<button class="brand-music-toggle" type="button" aria-pressed="false"><span class="brand-music-icon" aria-hidden="true">♫</span><span class="brand-music-label">Включить музыку</span></button><details class="brand-music-credit"><summary>Об авторстве</summary><div class="attribution-block"><a href="https://ccmixter.org/files/SkyeJordan/70161" target="_blank" rel="noopener noreferrer">Start Each Day with Love (Tranquil Mix)</a> by Skye Jordan (c) 2025. <a href="http://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 3.0</a>. Если встроенное воспроизведение недоступно, откройте страницу композиции.</div></details>';
+ var button=wrap.querySelector('button'),label=wrap.querySelector('.brand-music-label'),fallback=false;
  function setState(on){button.setAttribute('aria-pressed',String(on));label.textContent=on?'Выключить музыку':'Включить музыку';wrap.classList.toggle('is-playing',on);}
+ function showFallback(){setState(false);fallback=true;label.textContent='Открыть музыку на ccMixter';button.setAttribute('aria-label','Открыть музыку на ccMixter');}
  button.addEventListener('click',async function(){
+  if(fallback){window.open(trackPage,'_blank','noopener,noreferrer');return;}
   if(!audio.paused){audio.pause();setState(false);try{localStorage.setItem('medberi-music','off')}catch(e){}return;}
   try{await audio.play();setState(true);try{localStorage.setItem('medberi-music','on')}catch(e){}}
-  catch(e){setState(false);label.textContent='Музыка недоступна';}
+  catch(e){showFallback();}
  });
  audio.addEventListener('ended',function(){setState(false)});
- audio.addEventListener('error',function(){setState(false);label.textContent='Музыка недоступна'});
+ audio.addEventListener('error',showFallback);
  document.body.appendChild(audio);document.body.appendChild(wrap);
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initBrandMusic);else initBrandMusic();
