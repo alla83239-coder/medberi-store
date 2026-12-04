@@ -920,3 +920,36 @@ body{font-size:14px}
  }
  .product-body h3,.category-card b,.promotion-card h3,.news-card h3{font-size:13px}
 }
+
+
+/* === MedBeri final visual correction: consistent card outlines === */
+:where(article,[class*="card"],[class*="panel"],[class*="tile"],[class*="box"],.filters,.benefit,.cart-summary,.cart-item,.checkout-area,.criteria-box,.rating-section){
+  border:1.5px solid #d6a342 !important;
+  box-shadow:0 0 0 1px rgba(214,163,66,.18),0 7px 20px rgba(57,39,25,.07) !important;
+  border-radius:17px;
+}
+/* Pale the decorative background tile substantially, without washing out content. */
+html,body{background-color:#fffdf8!important}
+body{
+  background-image:linear-gradient(rgba(255,253,248,.994),rgba(255,253,248,.994)),url("assets/brand-pattern.svg")!important;
+  background-size:auto,620px 430px!important;
+  background-position:0 0,center top!important;
+  background-repeat:repeat,repeat!important;
+  background-attachment:fixed!important;
+}
+/* Make secondary copy visibly larger and darker across every card family. */
+:where(article,[class*="card"],[class*="panel"],[class*="tile"],[class*="box"]) :where(p,small,.muted,.description,.subtitle,.lead,.meta){
+  color:#59432e !important;
+  font-size:13px !important;
+  line-height:1.75 !important;
+  opacity:1 !important;
+}
+:where(article,[class*="card"],[class*="panel"],[class*="tile"],[class*="box"]) :where(h2,h3,h4,b,strong,.title){
+  color:#392719 !important;
+  font-weight:700 !important;
+}
+@media(max-width:620px){
+ :where(article,[class*="card"],[class*="panel"],[class*="tile"],[class*="box"]) :where(p,small,.muted,.description,.subtitle,.lead,.meta){
+  font-size:12px !important;
+ }
+}
