@@ -824,3 +824,54 @@ body{
   background-image:linear-gradient(110deg,rgba(255,250,241,.985),rgba(255,250,241,.96)),url("assets/brand-pattern.svg")!important;
   background-size:auto,460px 320px!important;
 }
+
+
+/* MedBeri visual refinement: very light watermark, clearer card edges, readable text */
+html,body{background-color:#fffaf1!important}
+body{
+ background-image:linear-gradient(rgba(255,250,241,.988),rgba(255,250,241,.988)),url("assets/brand-pattern.svg")!important;
+ background-size:auto,620px 430px!important;
+ background-position:0 0,center top!important;
+ background-repeat:repeat,repeat!important;
+ background-attachment:fixed!important;
+ color:#392719;
+}
+.page-hero{
+ background-image:linear-gradient(90deg,rgba(255,250,241,.985),rgba(255,250,241,.97)),url("assets/brand-pattern.svg")!important;
+ background-size:auto,620px 430px!important;
+}
+.promo{
+ background-image:linear-gradient(110deg,rgba(255,250,241,.99),rgba(255,250,241,.975)),url("assets/brand-pattern.svg")!important;
+ background-size:auto,560px 390px!important;
+}
+/* More defined but delicate borders around content cards */
+.product-card,.category-card,.promotion-card,.news-card,.home-review-card,
+.contact-card,.delivery-card,.team-card,.quality-story,.storefront-card,
+.reviews-intro,.review-form-card,.reviews-empty,.account-panel,.auth-card,
+.support-card,.cart-item,.checkout-area,.filters,.contact-map{
+ border:1px solid #dfcba9!important;
+ box-shadow:0 5px 16px rgba(57,39,25,.055);
+}
+.product-card,.category-card,.promotion-card,.news-card,.home-review-card,
+.contact-card,.delivery-card,.team-card,.account-panel,.cart-item{
+ border-radius:17px;
+}
+/* Improve contrast and legibility for secondary/light text */
+.site-footer p,.site-footer a{color:#e0d1b8}
+.brand-caption,.breadcrumbs,.form-hint,.review-summary p,.review-note p,
+.reviews-empty p,.auth-status,.team-disclaimer,.delivery-card p,
+.delivery-card li,.promotion-card p,.news-card time,.news-card p,
+.account-order small,.admin-note,.catalog-status{
+ color:#6f5a43;
+}
+body{font-size:14px}
+.site-footer p,.site-footer a{font-size:10px}
+.product-body p,.promotion-card p,.news-card p,.delivery-card p,
+.delivery-card li,.contact-card p,.team-card p,.team-intro-copy p,
+.team-note p,.quality-story>p,.quality-points p,.storefront-card p{
+ font-size:12px;line-height:1.75;color:#5f4b37;
+}
+.breadcrumbs,.form-hint,.auth-status,.account-order small,
+.news-card time,.promotion-dates,.brand-music-credit{
+ font-size:10px;color:#705b43;
+}
