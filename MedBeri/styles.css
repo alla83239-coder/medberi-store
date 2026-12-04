@@ -1161,18 +1161,3 @@ body, body button, body input, body select, body textarea {
     font-size: 14px !important;
   }
 }
-
-
-/* Structural safety: keep the site header, page content and footer in document order. */
-html,body{min-height:100%;height:auto!important}
-body{display:flex!important;flex-direction:column!important}
-body>header.site-header{order:1!important;position:sticky!important;top:0!important;flex:0 0 auto!important}
-body>main{order:2!important;display:block!important;flex:1 0 auto!important;width:100%!important}
-body>footer.site-footer{order:3!important;position:relative!important;flex:0 0 auto!important;width:100%!important;clear:both!important;margin-top:40px!important}
-body>.toast,body>.brand-music,body>audio{order:4!important}
-.catalog-layout{display:grid!important;grid-template-columns:210px minmax(0,1fr)!important;align-items:start!important}
-.catalog-layout>.filters{position:relative!important;align-self:start!important}
-.catalog-layout>[data-products],.catalog-layout>div{min-width:0!important}
-@media(max-width:760px){
- .catalog-layout{grid-template-columns:1fr!important}
-}
