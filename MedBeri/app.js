@@ -164,13 +164,13 @@ document.addEventListener('DOMContentLoaded',async function(){updateHeader();ren
    as a reliable manual fallback when the browser cannot stream the MP3. */
 function initBrandMusic(){
  if(document.querySelector('.brand-music'))return;
- var trackPage='assets/audio/digital-reverie_89470.mp3';
+ var trackPage='assets/audio/digital-dreams_89467.mp3';
  var audio=document.createElement('audio');
  audio.className='brand-music-audio';
  audio.preload='none';
  audio.loop=true;
  audio.volume=.22;
- audio.src='assets/audio/digital-reverie_89470.mp3';
+ audio.src='assets/audio/digital-dreams_89467.mp3';
  audio.setAttribute('aria-hidden','true');
  var wrap=document.createElement('div');
  wrap.className='brand-music';
