@@ -164,17 +164,17 @@ document.addEventListener('DOMContentLoaded',async function(){updateHeader();ren
    as a reliable manual fallback when the browser cannot stream the MP3. */
 function initBrandMusic(){
  if(document.querySelector('.brand-music'))return;
- var trackPage='https://ccmixter.org/files/SkyeJordan/70161';
+ var trackPage='assets/audio/digital-reverie_89470.mp3';
  var audio=document.createElement('audio');
  audio.className='brand-music-audio';
  audio.preload='none';
  audio.loop=true;
  audio.volume=.22;
- audio.src='https://ccmixter.org/content/SkyeJordan/SkyeJordan_-_Start_Each_Day_with_Love_(Tranquil_Mix).mp3';
+ audio.src='assets/audio/digital-reverie_89470.mp3';
  audio.setAttribute('aria-hidden','true');
  var wrap=document.createElement('div');
  wrap.className='brand-music';
- wrap.innerHTML='<button class="brand-music-toggle" type="button" aria-pressed="false"><span class="brand-music-icon" aria-hidden="true">♫</span><span class="brand-music-label">Включить музыку</span></button><details class="brand-music-credit"><summary>Об авторстве</summary><div class="attribution-block"><a href="https://ccmixter.org/files/SkyeJordan/70161" target="_blank" rel="noopener noreferrer">Start Each Day with Love (Tranquil Mix)</a> by Skye Jordan (c) 2025. <a href="http://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 3.0</a>. Если встроенное воспроизведение недоступно, откройте страницу композиции.</div></details>';
+ wrap.innerHTML='<button class="brand-music-toggle" type="button" aria-pressed="false"><span class="brand-music-icon" aria-hidden="true">♫</span><span class="brand-music-label">Включить музыку</span></button>';
  var button=wrap.querySelector('button'),label=wrap.querySelector('.brand-music-label'),fallback=false;
  function setState(on){button.setAttribute('aria-pressed',String(on));label.textContent=on?'Выключить музыку':'Включить музыку';wrap.classList.toggle('is-playing',on);}
  function showFallback(){setState(false);fallback=true;label.textContent='Открыть музыку на ccMixter';button.setAttribute('aria-label','Открыть музыку на ccMixter');}
