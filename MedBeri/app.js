@@ -171,7 +171,7 @@ function initBrandMusic(){
  audio.setAttribute('aria-hidden','true');
  var wrap=document.createElement('div');
  wrap.className='brand-music';
- wrap.innerHTML='<button class="brand-music-toggle" type="button" aria-pressed="false"><span class="brand-music-icon" aria-hidden="true">♫</span><span class="brand-music-label">Включить музыку</span></button><a class="brand-music-credit" href="https://dig.ccmixter.org/files/SkyeJordan/70161" target="_blank" rel="noopener noreferrer">Музыка: Skye Jordan · CC BY-NC 3.0</a>';
+ wrap.innerHTML='<button class="brand-music-toggle" type="button" aria-pressed="false"><span class="brand-music-icon" aria-hidden="true">♫</span><span class="brand-music-label">Включить музыку</span></button><details class="brand-music-credit"><summary>Об авторстве</summary><div class="attribution-block"><a href="https://dig.ccmixter.org/files/SkyeJordan/70161" target="_blank" rel="noopener noreferrer">Start Each Day with Love (Tranquil Mix)</a> by Skye Jordan (c) copyright 2025 Licensed under a Creative Commons <a href="http://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noopener noreferrer">Attribution Noncommercial (3.0)</a> license.</div></details>';
  var button=wrap.querySelector('button'),label=wrap.querySelector('.brand-music-label');
  function setState(on){button.setAttribute('aria-pressed',String(on));label.textContent=on?'Выключить музыку':'Включить музыку';wrap.classList.toggle('is-playing',on);}
  button.addEventListener('click',async function(){
