@@ -996,3 +996,101 @@ body {
     font-size:13px !important;
   }
 }
+
+
+/* === Reference-approved background and readable typography === */
+/* Keep the original golden botanical tile fully visible, including behind page heroes. */
+html,body{
+  background-color:#fffaf1 !important;
+}
+body{
+  background-image:url("assets/brand-pattern.svg") !important;
+  background-size:360px 240px !important;
+  background-position:0 0 !important;
+  background-repeat:repeat !important;
+  background-attachment:fixed !important;
+}
+.page-hero{
+  background:transparent !important;
+  background-image:none !important;
+}
+
+/* Raise the deliberately undersized copy throughout the storefront. */
+main p,
+main li,
+main .filter-option,
+main .review-consent,
+main .criteria-box,
+main .criterion-row,
+main .catalog-status,
+main .auth-status,
+main .admin-note,
+main .empty-state,
+.site-footer p,
+.site-footer a{
+  font-size:15px !important;
+  line-height:1.75 !important;
+}
+main small,
+main time,
+main .breadcrumbs,
+main .form-hint,
+main .product-type,
+main .product-tag,
+main .demo-label{
+  font-size:12px !important;
+  line-height:1.6 !important;
+}
+main .kicker,
+main .eyebrow{
+  font-size:11px !important;
+  letter-spacing:.16em !important;
+}
+main label,
+main .review-label,
+main .review-consent label{
+  font-size:13px !important;
+  line-height:1.6 !important;
+}
+main input,
+main select,
+main textarea,
+main button,
+main .btn3d,
+main .btn-outline,
+main .search,
+main .sort{
+  font-size:14px !important;
+}
+main .product-body h3,
+main .category-card b,
+main .promotion-card h3,
+main .news-card h3,
+main .contact-card h3,
+main .team-card h3,
+main .testimonial-author h3,
+main .review-note b,
+main .filters h3{
+  font-size:16px !important;
+  line-height:1.4 !important;
+}
+.reviews-welcome p,
+.reviews-page .form-hint,
+.review-form-card .criteria-placeholder p,
+.review-form-card .review-consent{
+  font-size:14px !important;
+}
+.nav-links a,
+.account-nav-link{
+  font-size:13px !important;
+}
+.brand-caption{font-size:10px !important}
+.site-footer p,.site-footer a{font-size:13px !important}
+@media(max-width:760px){
+  main p,main li,main .filter-option,main .criteria-box{
+    font-size:14px !important;
+  }
+  main small,main time,main .breadcrumbs,main .form-hint{
+    font-size:12px !important;
+  }
+}
