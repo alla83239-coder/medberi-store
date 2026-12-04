@@ -953,3 +953,46 @@ body{
   font-size:12px !important;
  }
 }
+
+
+/* === Visible correction for the actual MedBeri page structure === */
+body {
+  background-color:#fffdf8 !important;
+  background-image:linear-gradient(rgba(255,253,248,.965),rgba(255,253,248,.965)),url("assets/brand-pattern.svg") !important;
+  background-size:auto,620px 430px !important;
+  background-repeat:repeat,repeat !important;
+  background-position:0 0,center top !important;
+}
+.hero-panel,.home-offers-aside,.home-review-card,.benefit,
+.product-card,.category-card,.promotion-card,.news-card,
+.contact-card,.delivery-card,.team-card,.quality-story,
+.storefront-card,.reviews-intro,.review-form-card,.reviews-empty,
+.account-panel,.auth-card,.support-card,.cart-item,.checkout-area,
+.filters,.contact-map,.criteria-box,.rating-section,.review-note {
+  border:2px solid #d6a342 !important;
+  border-radius:17px !important;
+  box-shadow:0 5px 18px rgba(57,39,25,.10) !important;
+}
+.home-review-card p,.benefit p,.home-offers-aside p,
+.product-body p,.promotion-card p,.news-card p,
+.contact-card p,.delivery-card p,.team-card p,.team-intro-copy p,
+.team-note p,.quality-story>p,.quality-points p,
+.detail-info p,.form-hint,.breadcrumbs,.catalog-status {
+  color:#59432e !important;
+  font-size:14px !important;
+  line-height:1.75 !important;
+  opacity:1 !important;
+}
+.home-review-card b,.benefit b,.home-offers-aside h2,
+.product-body h3,.promotion-card h3,.news-card h3,
+.contact-card h3,.team-card h3,.detail-info h1 {
+  color:#392719 !important;
+  font-weight:700 !important;
+}
+@media(max-width:620px){
+  .home-review-card p,.benefit p,.home-offers-aside p,
+  .product-body p,.promotion-card p,.news-card p,
+  .contact-card p,.delivery-card p,.team-card p,.detail-info p {
+    font-size:13px !important;
+  }
+}
