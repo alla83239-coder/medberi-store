@@ -9,7 +9,7 @@ language sql
 immutable
 set search_path = pg_catalog
 as $medberi$
-  select coalesce(nullif(parsed.weight_g, 0), 1000)
+  select case when parsed.weight_g is null or parsed.weight_g <= 0 then 1000 else parsed.weight_g end
   from (
     select case
       when nullif(replace(regexp_replace(coalesce(p_weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
