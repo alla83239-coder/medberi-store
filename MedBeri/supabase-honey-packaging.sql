@@ -9,12 +9,15 @@ language sql
 immutable
 set search_path = pg_catalog
 as $medberi$
-  select case
-    when nullif(replace(regexp_replace(coalesce(p_weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
-    when lower(coalesce(p_weight,'')) like '%кг%'
-      then round(replace(regexp_replace(p_weight,'[^0-9,.]','','g'),',','.')::numeric*1000)::integer
-    else round(replace(regexp_replace(p_weight,'[^0-9,.]','','g'),',','.')::numeric)::integer
-  end;
+  select coalesce(nullif(parsed.weight_g, 0), 1000)
+  from (
+    select case
+      when nullif(replace(regexp_replace(coalesce(p_weight,''),'[^0-9,.]','','g'),',','.'),'') is null then 0
+      when lower(coalesce(p_weight,'')) like '%кг%'
+        then round(replace(regexp_replace(p_weight,'[^0-9,.]','','g'),',','.')::numeric*1000)::integer
+      else round(replace(regexp_replace(p_weight,'[^0-9,.]','','g'),',','.')::numeric)::integer
+    end as weight_g
+  ) parsed;
 $medberi$;
 revoke all on function public.medberi_weight_grams(text) from public;
 
