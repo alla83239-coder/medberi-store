@@ -26,7 +26,7 @@ function loadStorefront() {
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('MedBeri/app.js', 'utf8'), context);
   return vm.runInContext(
-    '({ baseWeight, packPrice, cleanCatalog, checkoutPricing, cartKey, parseCartKey, cartRows, PRODUCTS, cart, isHoneyProduct, hasKnownHoneyWeight })',
+    '({ baseWeight, packPrice, cleanCatalog, checkoutPricing, cartKey, parseCartKey, cartRows, PRODUCTS, cart, isHoneyProduct, hasKnownHoneyWeight, normalizeFavorites })',
     context
   );
 }
@@ -37,8 +37,8 @@ test('baseWeight parses kilograms, grams and decimal comma safely', () => {
   assert.equal(api.baseWeight({ weight: '500 г' }), 500);
   assert.equal(api.baseWeight({ weight: '0,5 кг' }), 500);
   assert.equal(api.baseWeight({ weight: '1.25 кг' }), 1250);
-  assert.equal(api.baseWeight({ weight: 'уточняется' }), 0);
-  assert.equal(api.baseWeight({ weight: '' }), 0);
+  assert.equal(api.baseWeight({ cat: 'Мёд', weight: 'уточняется' }), 1000);
+  assert.equal(api.baseWeight({ cat: 'Мёд', weight: '' }), 1000);
 });
 
 test('packPrice scales from the actual base pack price and rounds to kopecks', () => {
@@ -46,7 +46,7 @@ test('packPrice scales from the actual base pack price and rounds to kopecks', (
   assert.equal(api.packPrice({ price: 900, weight: '1 кг' }, 500), 450);
   assert.equal(api.packPrice({ price: 520, weight: '250 г' }, 500), 1040);
   assert.equal(api.packPrice({ price: 333, weight: '500 г' }, 300), 199.8);
-  assert.equal(api.packPrice({ price: 500, weight: 'уточняется' }, 500), 500);
+  assert.equal(api.packPrice({ price: 500, cat: 'Мёд', weight: 'уточняется' }, 500), 250);
 });
 
 test('catalog removes duplicate and excluded categories without dropping canonical honey', () => {
@@ -90,14 +90,16 @@ test('cart rows preserve honey weight and cap displayed quantity at 99', () => {
   assert.equal(rows.find(row => row.key === 'test-gift').weight, 0);
 });
 
-test('honey with unknown base weight is identified as requiring clarification', () => {
+test('all honey uses the same pack-size selector, including products with unspecified base weight', () => {
   const api = loadStorefront();
   const known = { id: 'known', cat: 'Мёд', weight: '500 г' };
   const unknown = { id: 'unknown', cat: 'Мёд', weight: 'уточняется' };
   assert.equal(api.isHoneyProduct(known), true);
   assert.equal(api.hasKnownHoneyWeight(known), true);
-  assert.equal(api.hasKnownHoneyWeight(unknown), false);
+  assert.equal(api.hasKnownHoneyWeight(unknown), true);
+  assert.equal(api.baseWeight(unknown), 1000);
   assert.equal(api.isHoneyProduct({ id: 'gift', cat: 'Подарки', weight: '1 шт.' }), false);
+  assert.equal(api.hasKnownHoneyWeight({ id: 'gift', cat: 'Подарки' }), false);
 });
 
 test('gift discount applies to no more than the first three gift sets', () => {
@@ -125,4 +127,11 @@ test('delivery fee decreases to zero at 2,000 rubles', () => {
   assert.equal(api.checkoutPricing(1999, 'Доставка').deliveryFee, 0.07);
   assert.equal(api.checkoutPricing(2000, 'Доставка').deliveryFee, 0);
   assert.equal(api.checkoutPricing(1000, 'Самовывоз').deliveryFee, 0);
+});
+
+
+test('favorites remove unknown IDs and duplicates without counting phantom entries', () => {
+  const api = loadStorefront();
+  const result = api.normalizeFavorites(['honey-sunflower', 'deleted-product', 'honey-sunflower', '', null, 'honey-buckwheat']);
+  assert.deepEqual(Array.from(result), ['honey-sunflower', 'honey-buckwheat']);
 });
