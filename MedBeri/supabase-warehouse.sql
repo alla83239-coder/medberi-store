@@ -267,4 +267,189 @@ to authenticated;
 grant select on public.warehouse_users to authenticated;
 grant usage, select on sequence public.warehouse_audit_log_id_seq to authenticated;
 
+
+-- Stock balances and valuation are writable only through audited RPC functions.
+revoke insert, update on public.warehouse_items from authenticated;
+grant insert (sku,name,category,unit,min_stock,target_stock,supplier_id,lead_days,active)
+  on public.warehouse_items to authenticated;
+grant update (sku,name,category,unit,min_stock,target_stock,supplier_id,lead_days,active)
+  on public.warehouse_items to authenticated;
+
+create or replace function public.warehouse_create_item(
+  p_sku text, p_name text, p_category text, p_unit text,
+  p_min_stock numeric default 0, p_target_stock numeric default null,
+  p_supplier_id uuid default null, p_lead_days integer default 0
+)
+returns uuid
+language plpgsql security definer
+set search_path = public, pg_temp
+as $
+declare v_id uuid;
+begin
+  if not public.warehouse_can_manage() then raise exception 'Warehouse access denied'; end if;
+  insert into public.warehouse_items(sku,name,category,unit,min_stock,target_stock,supplier_id,lead_days)
+  values(nullif(trim(p_sku),''),trim(p_name),coalesce(nullif(trim(p_category),''),'Товары'),
+         trim(p_unit),greatest(coalesce(p_min_stock,0),0),p_target_stock,p_supplier_id,greatest(coalesce(p_lead_days,0),0))
+  returning id into v_id;
+  insert into public.warehouse_audit_log(actor_id,action,entity_type,entity_id,details)
+  values(auth.uid(),'create','item',v_id,jsonb_build_object('name',p_name,'sku',p_sku));
+  return v_id;
+end;
+$;
+
+create or replace function public.warehouse_adjust_stock(
+  p_item_id uuid, p_new_stock numeric, p_reason text,
+  p_new_avg_cost numeric default null
+)
+returns void
+language plpgsql security definer
+set search_path = public, pg_temp
+as $
+declare v_item public.warehouse_items%rowtype; v_delta numeric(14,3);
+begin
+  if not public.warehouse_can_manage() then raise exception 'Warehouse access denied'; end if;
+  if nullif(trim(p_reason),'') is null then raise exception 'Adjustment reason is required'; end if;
+  if p_new_stock is null or p_new_stock < 0 then raise exception 'Invalid stock balance'; end if;
+  if p_new_avg_cost is not null and p_new_avg_cost < 0 then raise exception 'Invalid average cost'; end if;
+  select * into v_item from public.warehouse_items where id=p_item_id for update;
+  if not found then raise exception 'Item not found'; end if;
+  v_delta := round(p_new_stock-v_item.stock,3);
+  update public.warehouse_items
+  set stock=p_new_stock,
+      avg_cost=coalesce(p_new_avg_cost,avg_cost),
+      updated_at=now()
+  where id=p_item_id;
+  if v_delta <> 0 then
+    insert into public.warehouse_stock_movements(
+      item_id,movement_type,quantity_delta,balance_after,unit_cost,reason,actor_id
+    ) values(p_item_id,'manual_adjustment',v_delta,p_new_stock,
+             coalesce(p_new_avg_cost,v_item.avg_cost),trim(p_reason),auth.uid());
+  end if;
+  insert into public.warehouse_audit_log(actor_id,action,entity_type,entity_id,details)
+  values(auth.uid(),'adjust','item',p_item_id,jsonb_build_object(
+    'old_stock',v_item.stock,'new_stock',p_new_stock,
+    'old_avg_cost',v_item.avg_cost,'new_avg_cost',coalesce(p_new_avg_cost,v_item.avg_cost),
+    'reason',trim(p_reason)));
+end;
+$;
+
+create or replace function public.warehouse_post_receipt(
+  p_document_no text,
+  p_supplier_name text,
+  p_receipt_date date,
+  p_supplier_document_no text,
+  p_extra_cost numeric,
+  p_lines jsonb
+)
+returns uuid
+language plpgsql security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_receipt_id uuid;
+  v_subtotal numeric(14,2);
+  v_total numeric(14,2);
+  v_line record;
+  v_item public.warehouse_items%rowtype;
+  v_qty numeric(14,3);
+  v_price numeric(14,4);
+  v_alloc numeric(14,2);
+  v_landed numeric(14,4);
+  v_new_stock numeric(14,3);
+begin
+  if not public.warehouse_can_manage() then raise exception 'Warehouse access denied'; end if;
+  if nullif(trim(p_document_no),'') is null or nullif(trim(p_supplier_name),'') is null then
+    raise exception 'Document number and supplier are required';
+  end if;
+  if p_receipt_date is null or p_extra_cost is null or p_extra_cost < 0 then
+    raise exception 'Invalid receipt date or extra cost';
+  end if;
+  if jsonb_typeof(p_lines) is distinct from 'array' or jsonb_array_length(p_lines)=0 then
+    raise exception 'Receipt must contain at least one line';
+  end if;
+  if exists (
+    select 1 from jsonb_to_recordset(p_lines) as x(item_id uuid,quantity numeric,unit_price numeric)
+    where item_id is null or quantity is null or quantity<=0 or unit_price is null or unit_price<0
+  ) then raise exception 'Invalid receipt line'; end if;
+
+  select round(sum(x.quantity*x.unit_price),2)
+  into v_subtotal
+  from jsonb_to_recordset(p_lines) as x(item_id uuid,quantity numeric,unit_price numeric);
+  if p_extra_cost>0 and coalesce(v_subtotal,0)<=0 then
+    raise exception 'Cannot allocate extra cost when receipt subtotal is zero';
+  end if;
+  v_total:=v_subtotal+p_extra_cost;
+
+  insert into public.warehouse_receipts(
+    document_no,supplier_name_snapshot,supplier_document_no,receipt_date,
+    status,subtotal,extra_cost,total,created_by
+  ) values(
+    trim(p_document_no),trim(p_supplier_name),nullif(trim(p_supplier_document_no),''),
+    p_receipt_date,'draft',v_subtotal,p_extra_cost,v_total,auth.uid()
+  ) returning id into v_receipt_id;
+
+  for v_line in
+    select x.item_id, sum(x.quantity)::numeric(14,3) as quantity,
+           sum(x.quantity*x.unit_price)::numeric(14,2) as line_base,
+           case when v_subtotal>0
+             then round(p_extra_cost*sum(x.quantity*x.unit_price)/v_subtotal,2)
+             else 0 end as allocated_extra,
+           (sum(x.quantity*x.unit_price)/sum(x.quantity))::numeric(14,4) as weighted_price
+    from jsonb_to_recordset(p_lines) as x(item_id uuid,quantity numeric,unit_price numeric)
+    group by x.item_id
+    order by x.item_id
+  loop
+    select * into v_item from public.warehouse_items where id=v_line.item_id and active=true for update;
+    if not found then raise exception 'Item % not found or inactive',v_line.item_id; end if;
+    v_qty:=v_line.quantity;
+    v_price:=v_line.weighted_price;
+    v_alloc:=v_line.allocated_extra;
+    v_landed:=v_price+(v_alloc/v_qty);
+    v_new_stock:=v_item.stock+v_qty;
+
+    insert into public.warehouse_receipt_lines(
+      receipt_id,item_id,item_name_snapshot,sku_snapshot,unit_snapshot,
+      quantity,unit_price,allocated_extra,landed_unit_cost,line_total
+    ) values(
+      v_receipt_id,v_item.id,v_item.name,v_item.sku,v_item.unit,
+      v_qty,v_price,v_alloc,v_landed,round(v_line.line_base+v_alloc,2)
+    );
+
+    update public.warehouse_items
+    set stock=v_new_stock,
+        avg_cost=case when v_new_stock>0
+          then ((v_item.stock*v_item.avg_cost)+(v_qty*v_landed))/v_new_stock
+          else v_landed end,
+        last_cost=v_price,
+        updated_at=now()
+    where id=v_item.id;
+
+    insert into public.warehouse_stock_movements(
+      item_id,movement_type,quantity_delta,balance_after,unit_cost,
+      document_type,document_id,document_no,actor_id
+    ) values(
+      v_item.id,'receipt',v_qty,v_new_stock,v_landed,
+      'receipt',v_receipt_id,trim(p_document_no),auth.uid()
+    );
+  end loop;
+
+  update public.warehouse_receipts
+  set status='posted',posted_by=auth.uid(),posted_at=now()
+  where id=v_receipt_id;
+
+  insert into public.warehouse_audit_log(actor_id,action,entity_type,entity_id,details)
+  values(auth.uid(),'post','receipt',v_receipt_id,
+    jsonb_build_object('document_no',p_document_no,'supplier',p_supplier_name,'total',v_total));
+  return v_receipt_id;
+end;
+$;
+
+revoke all on function public.warehouse_create_item(text,text,text,text,numeric,numeric,uuid,integer) from public;
+revoke all on function public.warehouse_adjust_stock(uuid,numeric,text,numeric) from public;
+revoke all on function public.warehouse_post_receipt(text,text,date,text,numeric,jsonb) from public;
+grant execute on function public.warehouse_create_item(text,text,text,text,numeric,numeric,uuid,integer) to authenticated;
+grant execute on function public.warehouse_adjust_stock(uuid,numeric,text,numeric) to authenticated;
+grant execute on function public.warehouse_post_receipt(text,text,date,text,numeric,jsonb) to authenticated;
+
+
 commit;
