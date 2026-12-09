@@ -452,4 +452,15 @@ grant execute on function public.warehouse_adjust_stock(uuid,numeric,text,numeri
 grant execute on function public.warehouse_post_receipt(text,text,date,text,numeric,jsonb) to authenticated;
 
 
+
+-- Документы поступления, журнал движений и аудит записываются только
+-- доверенными SECURITY DEFINER RPC-функциями, а не прямыми клиентскими INSERT.
+revoke insert, update, delete on public.warehouse_receipts from authenticated;
+revoke insert, update, delete on public.warehouse_receipt_lines from authenticated;
+revoke insert, update, delete on public.warehouse_stock_movements from authenticated;
+revoke insert, update, delete on public.warehouse_audit_log from authenticated;
+grant select on public.warehouse_receipts, public.warehouse_receipt_lines,
+  public.warehouse_stock_movements, public.warehouse_audit_log to authenticated;
+
+
 commit;
