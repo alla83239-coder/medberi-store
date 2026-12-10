@@ -20,7 +20,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $$
+as $$$
   select exists (
     select 1 from public.warehouse_users wu
     where wu.user_id = auth.uid() and wu.active = true
@@ -33,7 +33,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $$
+as $$$
   select exists (
     select 1 from public.warehouse_users wu
     where wu.user_id = auth.uid()
@@ -206,7 +206,7 @@ create table if not exists public.warehouse_audit_log (
 -- компенсирующими движениями, а не изменением истории.
 create or replace function public.warehouse_reject_movement_mutation()
 returns trigger language plpgsql
-as $$
+as $$$
 begin
   raise exception 'Warehouse stock movements are immutable; create a correcting movement instead';
 end;
@@ -283,7 +283,7 @@ create or replace function public.warehouse_create_item(
 returns uuid
 language plpgsql security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare v_id uuid;
 begin
   if not public.warehouse_can_manage() then raise exception 'Warehouse access denied'; end if;
@@ -295,7 +295,7 @@ begin
   values(auth.uid(),'create','item',v_id,jsonb_build_object('name',p_name,'sku',p_sku));
   return v_id;
 end;
-$;
+$$;
 create or replace function public.warehouse_adjust_stock(
   p_item_id uuid, p_new_stock numeric, p_reason text,
   p_new_avg_cost numeric default null
@@ -303,7 +303,7 @@ create or replace function public.warehouse_adjust_stock(
 returns void
 language plpgsql security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare v_item public.warehouse_items%rowtype; v_delta numeric(14,3);
 begin
   if not public.warehouse_can_manage() then raise exception 'Warehouse access denied'; end if;
@@ -330,7 +330,7 @@ begin
     'old_avg_cost',v_item.avg_cost,'new_avg_cost',coalesce(p_new_avg_cost,v_item.avg_cost),
     'reason',trim(p_reason)));
 end;
-$;
+$$;
 create or replace function public.warehouse_post_receipt(
   p_document_no text,
   p_supplier_name text,
@@ -342,7 +342,7 @@ create or replace function public.warehouse_post_receipt(
 returns uuid
 language plpgsql security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_receipt_id uuid;
   v_subtotal numeric(14,2);
@@ -440,7 +440,7 @@ begin
     jsonb_build_object('document_no',p_document_no,'supplier',p_supplier_name,'total',v_total));
   return v_receipt_id;
 end;
-$;
+$$;
 revoke all on function public.warehouse_create_item(text,text,text,text,numeric,numeric,uuid,integer) from public;
 revoke all on function public.warehouse_adjust_stock(uuid,numeric,text,numeric) from public;
 revoke all on function public.warehouse_post_receipt(text,text,date,text,numeric,jsonb) from public;
