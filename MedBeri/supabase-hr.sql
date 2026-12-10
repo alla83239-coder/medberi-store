@@ -221,7 +221,7 @@ with check (public.hr_can_view_sensitive());
 
 drop policy if exists hr_terms_read on public.hr_employment_terms;
 create policy hr_terms_read on public.hr_employment_terms
-for select to authenticated using (public.hr_can_access());
+for select to authenticated using (public.hr_can_manage() or public.hr_can_payroll());
 drop policy if exists hr_terms_write on public.hr_employment_terms;
 create policy hr_terms_write on public.hr_employment_terms
 for all to authenticated using (public.hr_can_manage())
