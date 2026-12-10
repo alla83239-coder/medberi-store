@@ -207,6 +207,13 @@ function openEmployee(id){
  const docsUpload=isDesktop
   ?'<label class="field wide">Скан / документ сотрудника<input name="documents" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"><span class="muted mini">PDF/JPEG/PNG/WEBP, не более 5 МБ на файл. Файл хранится внутри зашифрованной локальной базы.</span></label>'
   :'<p class="muted wide">Прикрепление файлов доступно только в настольной версии с локальной зашифрованной базой. В браузерной демонстрации храните только синтетические данные.</p>';
+ const termsHistory=(Array.isArray(e.employmentHistory)?e.employmentHistory:[]).slice().sort((a,b)=>String(b.effectiveFrom||"").localeCompare(String(a.effectiveFrom||"")));
+ const termsHistoryRows=termsHistory.map(t=>{
+  const employmentLabels={main:"Основное место",part_time:"Внутреннее совместительство",external_part_time:"Внешнее совместительство",civil_contract:"ГПХ"};
+  const scheduleDays=Array.isArray(t.workdays)?t.workdays.map(day=>({1:"Пн",2:"Вт",3:"Ср",4:"Чт",5:"Пт",6:"Сб",7:"Вс"}[day]||"")).filter(Boolean).join(", "):"";
+  return '<tr><td>'+esc(t.effectiveFrom||"—")+'</td><td>'+esc(t.position||"—")+'</td><td>'+esc(t.department||"—")+'</td><td>'+esc(employmentLabels[t.employmentType]||t.employmentType||"—")+'</td><td>'+esc(t.payType==="hourly"?"Почасовая":"Оклад")+'</td><td>'+money(t.rate)+'</td><td>'+esc(t.schedule||scheduleDays||"—")+'</td><td>'+esc(t.reason||"—")+'</td></tr>';
+ }).join("");
+ const termsDateDefault=e.termsEffectiveFrom||(!id&&e.hireDate?e.hireDate:new Date().toISOString().slice(0,10));
  modal(`<div class="modal-top"><h2>${id?"Карточка сотрудника":"Новый сотрудник"}</h2><button class="x" onclick="closeModal()">×</button></div>
  <form id="employee-form" class="formgrid">
   <div class="wide"><h3>Основные сведения</h3></div>
@@ -247,6 +254,9 @@ function openEmployee(id){
   <label class="field">Окончание смены<input name="shiftEnd" type="time" value="${value("shiftEnd")}"></label>
   <label class="field">Система оплаты<select name="payType"><option value="salary" ${selected("payType","salary")}>Оклад за месяц</option><option value="hourly" ${selected("payType","hourly")}>Почасовая</option></select></label>
   <label class="field">Ставка, ₽<input name="rate" type="number" min="0" step=".01" required value="${Number(e.rate)||0}"></label>
+  <label class="field">Условия действуют с<input name="termsEffectiveFrom" type="date" required value="${esc(termsDateDefault)}"></label>
+  <label class="field wide">Основание изменения условий<input name="termsReason" value="" placeholder="Например, приём на работу, перевод, изменение оклада"></label>
+  <div class="wide"><h3>История условий работы и оплаты (${termsHistory.length})</h3><div class="table-wrap"><table><thead><tr><th>Действует с</th><th>Должность</th><th>Подразделение</th><th>Занятость</th><th>Оплата</th><th>Ставка, ₽</th><th>График</th><th>Основание</th></tr></thead><tbody>${termsHistoryRows||'<tr><td colspan="8" class="muted">История появится после сохранения первоначальных или изменённых условий.</td></tr>'}</tbody></table></div></div>
   <label class="field">Статус<select name="active"><option value="true" ${e.active!==false?"selected":""}>Работает</option><option value="false" ${e.active===false?"selected":""}>Не работает</option></select></label>
   <label class="field wide">Примечание<textarea name="notes" rows="2">${value("notes")}</textarea></label>
   <div class="wide"><h3>Документы сотрудника (${docs.length})</h3><div class="table-wrap"><table><thead><tr><th>Файл</th><th>Тип</th><th>Размер</th><th>Добавлен</th><th>Действие</th></tr></thead><tbody>${documentRows||'<tr><td colspan="5" class="muted">Документы ещё не прикреплены.</td></tr>'}</tbody></table></div></div>
@@ -259,6 +269,10 @@ function openEmployee(id){
   const form=ev.target;
   const f=Object.fromEntries(new FormData(form));
   const files=Array.from(form.elements.documents?.files||[]);
+  const termsEffectiveFrom=String(f.termsEffectiveFrom||"");
+  const termsReason=String(f.termsReason||"").trim();
+  delete f.termsEffectiveFrom;
+  delete f.termsReason;
   delete f.documents;
   f.familyMembers=String(f.familyText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{const parts=line.split("|").map(part=>part.trim());return {relation:parts[0]||"",name:parts[1]||"",birthDate:parts[2]||"",dependent:/^(да|yes|true|1)$/i.test(parts[3]||"")}});
   delete f.familyText;
@@ -269,6 +283,27 @@ function openEmployee(id){
   f.active=f.active==="true";
   if(f.hireDate&&f.dismissalDate&&f.dismissalDate<f.hireDate)return alert("Дата увольнения не может быть раньше даты приёма.");
   if(f.personnelNo&&db.employees.some(x=>x.id!==e.id&&x.personnelNo===f.personnelNo))return alert("Такой табельный номер уже используется.");
+  if(!termsEffectiveFrom)return alert("Укажите дату начала действия условий работы и оплаты.");
+  const termKeys=["position","department","employmentType","schedule","workdays","dailyHours","shiftStart","shiftEnd","payType","rate"];
+  const currentTerms={
+   position:e.position||"",department:e.department||"",employmentType:e.employmentType||"",schedule:e.schedule||"",
+   workdays:Array.isArray(e.workdays)?e.workdays:[1,2,3,4,5],dailyHours:Number(e.dailyHours)||8,
+   shiftStart:e.shiftStart||"",shiftEnd:e.shiftEnd||"",payType:e.payType||"salary",rate:Number(e.rate)||0
+  };
+  const nextTerms=Object.fromEntries(termKeys.map(key=>[key,f[key]]));
+  const termsHistory=Array.isArray(e.employmentHistory)?[...e.employmentHistory]:[];
+  const termsChanged=!id||JSON.stringify(currentTerms)!==JSON.stringify(nextTerms);
+  if(termsChanged||termsHistory.length===0){
+   const historyEntry={
+    id:Date.now()+Math.random(),effectiveFrom:termsEffectiveFrom,
+    ...nextTerms,reason:termsReason||(id?"Изменение условий":"Первоначальные условия"),
+    recordedAt:new Date().toISOString()
+   };
+   const sameDateIndex=termsHistory.findIndex(entry=>entry.effectiveFrom===termsEffectiveFrom);
+   if(sameDateIndex>=0)termsHistory[sameDateIndex]=historyEntry;
+   else termsHistory.push(historyEntry);
+   termsHistory.sort((a,b)=>String(a.effectiveFrom||"").localeCompare(String(b.effectiveFrom||"")));
+  }
   const storedBytes=db.employees.reduce((sum,employee)=>sum+(employee.documents||[]).reduce((total,doc)=>total+(Number(doc.size)||0),0),0);
   const incomingBytes=files.reduce((sum,file)=>sum+file.size,0);
   if(storedBytes+incomingBytes>20*1024*1024)return alert("Общий объём кадровых вложений ограничен 20 МБ. Удалите старые файлы или уменьшите размер новых.");
@@ -289,6 +324,7 @@ function openEmployee(id){
     e.documents.push({id:Date.now()+Math.random(),name:file.name,mime:file.type,size:file.size,addedAt:new Date().toISOString().slice(0,10),base64:btoa(binary)});
    }
    Object.assign(e,f);
+   e.employmentHistory=termsHistory;
    if(!id){e.id=db.nextEmployee++;db.employees.push(e);}
    save();
    closeModal();
