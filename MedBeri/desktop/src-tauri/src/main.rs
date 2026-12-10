@@ -271,6 +271,129 @@ fn vault_write(payload: String, vault: State<'_, LocalVault>) -> Result<(), Stri
     Ok(())
 }
 
+
+#[tauri::command]
+fn vault_restore(
+    backup_base64: String,
+    mut password: String,
+    vault: State<'_, LocalVault>,
+) -> Result<(), String> {
+    if backup_base64.len() > MAX_PAYLOAD_BYTES * 2 {
+        password.zeroize();
+        return Err("Файл резервной копии слишком большой".to_string());
+    }
+    let bytes = match BASE64.decode(backup_base64.as_bytes()) {
+        Ok(value) if value.len() <= MAX_PAYLOAD_BYTES => value,
+        Ok(_) => {
+            password.zeroize();
+            return Err("Файл резервной копии превышает допустимый размер".to_string());
+        }
+        Err(_) => {
+            password.zeroize();
+            return Err("Файл резервной копии имеет неверный формат".to_string());
+        }
+    };
+
+    let parent = vault
+        .path
+        .parent()
+        .ok_or_else(|| "Не удалось определить папку локальной базы".to_string())?;
+    let temporary = parent.join("medberi-vault-restore.tmp");
+    let staging = parent.join("medberi-vault-restore.new");
+    let previous = parent.join("medberi-vault-previous.tmp");
+    fs::write(&temporary, bytes).map_err(|error| error.to_string())?;
+
+    let validation = (|| -> Result<[u8; KEY_BYTES], String> {
+        let connection = open_database(&temporary)?;
+        let metadata: Option<(Vec<u8>, Vec<u8>, Vec<u8>)> = connection
+            .query_row(
+                "SELECT salt, verifier_nonce, verifier FROM vault_meta WHERE id = 1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()
+            .map_err(|error| error.to_string())?;
+        let (salt, verifier_nonce, verifier) = metadata
+            .ok_or_else(|| "В файле нет базы МёдБери".to_string())?;
+        let mut key = derive_key(&password, &salt)?;
+        let verified = decrypt(&key, &verifier_nonce, &verifier, VERIFIER_AAD)
+            .map(|value| value.as_slice() == VERIFIER_TEXT)
+            .unwrap_or(false);
+        if !verified {
+            key.zeroize();
+            return Err("Пароль не подходит к выбранной резервной копии".to_string());
+        }
+        let data: Option<(Vec<u8>, Vec<u8>)> = connection
+            .query_row(
+                "SELECT nonce, ciphertext FROM vault_data WHERE id = 1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()
+            .map_err(|error| error.to_string())?;
+        if let Some((nonce, ciphertext)) = data {
+            let plaintext = decrypt(&key, &nonce, &ciphertext, DATA_AAD)?;
+            let json = String::from_utf8(plaintext)
+                .map_err(|_| "В резервной копии повреждены данные".to_string())?;
+            serde_json::from_str::<serde_json::Value>(&json)
+                .map_err(|_| "В резервной копии повреждён формат данных".to_string())?;
+        } else {
+            key.zeroize();
+            return Err("В резервной копии отсутствуют данные".to_string());
+        }
+        Ok(key)
+    })();
+
+    let mut restored_key = match validation {
+        Ok(key) => key,
+        Err(error) => {
+            password.zeroize();
+            let _ = fs::remove_file(&temporary);
+            return Err(error);
+        }
+    };
+    password.zeroize();
+
+    if let Err(error) = fs::copy(&temporary, &staging) {
+        restored_key.zeroize();
+        let _ = fs::remove_file(&temporary);
+        return Err(error.to_string());
+    }
+    let had_previous = vault.path.exists();
+    if had_previous {
+        if let Err(error) = fs::rename(&vault.path, &previous) {
+            restored_key.zeroize();
+            let _ = fs::remove_file(&temporary);
+            let _ = fs::remove_file(&staging);
+            return Err(error.to_string());
+        }
+    }
+    if let Err(error) = fs::rename(&staging, &vault.path) {
+        if had_previous {
+            let _ = fs::rename(&previous, &vault.path);
+        }
+        restored_key.zeroize();
+        let _ = fs::remove_file(&temporary);
+        let _ = fs::remove_file(&staging);
+        return Err(error.to_string());
+    }
+    if had_previous {
+        let _ = fs::remove_file(&previous);
+    }
+    let _ = fs::remove_file(&temporary);
+
+    let mut guard = vault
+        .key
+        .lock()
+        .map_err(|_| "База восстановлена, но не удалось обновить состояние входа".to_string())?;
+    if let Some(mut old_key) = guard.take() {
+        old_key.zeroize();
+    }
+    *guard = Some(restored_key);
+    restored_key.zeroize();
+    Ok(())
+}
+
 #[tauri::command]
 fn vault_lock(vault: State<'_, LocalVault>) -> Result<(), String> {
     let mut guard = vault
@@ -312,7 +435,8 @@ fn main() {
             vault_read,
             vault_write,
             vault_lock,
-            vault_backup
+            vault_backup,
+            vault_restore
         ])
         .run(tauri::generate_context!())
         .expect("Не удалось запустить приложение МёдБери");
