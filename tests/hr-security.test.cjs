@@ -16,6 +16,10 @@ test('HR identity data is separated and RLS protected', () => {
   assert.ok(schema.includes('create policy hr_private_read'));
   assert.ok(schema.includes('create policy hr_documents_read'));
   assert.ok(schema.includes('create policy hr_family_read'));
+  assert.ok(schema.includes('using (public.hr_can_manage() or public.hr_can_payroll())'));
+  assert.ok(schema.includes('revoke all on function public.hr_write_change_audit() from public, anon, authenticated;'));
+  assert.ok(schema.includes('set search_path = pg_catalog, public, pg_temp'));
+  assert.ok(!schema.includes('returns boolean language sql stable security definer'));
 });
 
 test('HR audit is append-only for clients and excludes personal values', () => {
