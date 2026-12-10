@@ -67,6 +67,13 @@ test('daily timesheets preserve earlier monthly totals and calculate daily work 
   assert.ok(demo.includes('function exportTimesheetXlsx(month)'));
 });
 
+test('confirmed absences are suggested in the daily timesheet', () => {
+  assert.ok(demo.includes('const linkedAbsence=saved.status?null:db.absences.find'));
+  assert.ok(demo.includes('a.status==="Подтверждено"'));
+  assert.ok(demo.includes('absenceType.includes("больнич")'));
+  assert.ok(demo.includes('["unmarked","Не отмечено"]'));
+});
+
 test('employee family member details are persisted as structured records', () => {
   assert.ok(demo.includes('familyMembers'));
   assert.ok(demo.includes('name="familyText"'));
