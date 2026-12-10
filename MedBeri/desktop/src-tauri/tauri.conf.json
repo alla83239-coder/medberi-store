@@ -9,18 +9,20 @@
   "app": {
     "windows": [
       {
-        "title": "МёдБери | Управление бизнесом",
+        "title": "МёдБери | Локальная система управления",
         "width": 1440,
         "height": 920,
         "minWidth": 980,
         "minHeight": 680,
         "center": true,
-        "resizable": true
+        "resizable": true,
+        "url": "demo.html"
       }
     ],
     "security": {
       "csp": null
-    }
+    },
+    "withGlobalTauri": true
   },
   "bundle": {
     "active": true,
