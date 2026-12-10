@@ -14,6 +14,7 @@ const desktopPackage = JSON.parse(fs.readFileSync(path.join(root, 'MedBeri/deskt
 test('Windows bundle includes only the offline local workspace, not cloud pages', () => {
   assert.equal(config.build.frontendDist, '../frontend-dist');
   assert.ok(!desktopPackage.dependencies['@supabase/supabase-js']);
+  assert.equal(desktopPackage.dependencies.xlsx, 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz');
   assert.ok(desktopBuild.includes('const frontendDist = path.join(desktopRoot, "frontend-dist")'));
   assert.ok(desktopBuild.includes('fs.copyFileSync(xlsxSource, path.join(vendorRoot, "xlsx.full.min.js"))'));
   assert.ok(!desktopBuild.includes('supabase-config.js'));
