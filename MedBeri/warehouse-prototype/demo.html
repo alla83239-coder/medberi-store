@@ -551,6 +551,9 @@ document.getElementById("demo-logout").addEventListener("click",async()=>{
    if(localSaveError)throw localSaveError;
    await tauriInvoke("vault_lock");
    localVaultUnlocked=false;
+   db=blankLocal();
+   document.getElementById("view").innerHTML="";
+   document.getElementById("modal-root").innerHTML="";
    demoApp.hidden=true;
    loginScreen.hidden=false;
    const form=document.getElementById("demo-login-form");
