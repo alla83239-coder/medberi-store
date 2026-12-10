@@ -8,6 +8,21 @@ const cargo = fs.readFileSync(path.join(root, 'MedBeri/desktop/src-tauri/Cargo.t
 const rust = fs.readFileSync(path.join(root, 'MedBeri/desktop/src-tauri/src/main.rs'), 'utf8');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'MedBeri/desktop/src-tauri/tauri.conf.json'), 'utf8'));
 const demo = fs.readFileSync(path.join(root, 'MedBeri/warehouse-prototype/demo.html'), 'utf8');
+const desktopBuild = fs.readFileSync(path.join(root, 'MedBeri/desktop/scripts/build.js'), 'utf8');
+const desktopPackage = JSON.parse(fs.readFileSync(path.join(root, 'MedBeri/desktop/package.json'), 'utf8'));
+
+test('Windows bundle includes only the offline local workspace, not cloud pages', () => {
+  assert.equal(config.build.frontendDist, '../frontend-dist');
+  assert.ok(!desktopPackage.dependencies['@supabase/supabase-js']);
+  assert.ok(desktopBuild.includes('const frontendDist = path.join(desktopRoot, "frontend-dist")'));
+  assert.ok(desktopBuild.includes('fs.copyFileSync(xlsxSource, path.join(vendorRoot, "xlsx.full.min.js"))'));
+  assert.ok(!desktopBuild.includes('supabase-config.js'));
+  assert.ok(!desktopBuild.includes('supabase-js'));
+  const isolated = demo
+    .replace(/@import url\(['"]https:\/\/fonts\.googleapis\.com\/[^;]+;\s*/g, '')
+    .replace(/<script>if\(!window\.XLSX\)\{document\.write\([\s\S]*?\)\}<\/script>/g, '');
+  assert.ok(!/https?:\/\/|supabase|cdn\.jsdelivr|fonts\.googleapis/i.test(isolated));
+});
 
 test('Windows desktop starts in the standalone local workspace', () => {
   assert.equal(config.app.windows[0].url, 'demo.html');
