@@ -345,11 +345,14 @@ function editTimesheet(id,selectedMonth){
   const saved=savedDays.find(d=>d.date===date)||{};
   const linkedAbsence=saved.status?null:db.absences.find(a=>a.employeeId===id&&a.status==="Подтверждено"&&a.from<=date&&a.to>=date);
   const absenceType=String(linkedAbsence?.type||"").toLocaleLowerCase("ru-RU");
-  const defaultStatus=linkedAbsence?(absenceType.includes("отпуск")?"vacation":absenceType.includes("больнич")?"sick":"absence"):"unmarked";
+  const weekdayNumber=new Date(year,monthNumber-1,index+1).getDay()||7;
+  const scheduledDays=Array.isArray(e.workdays)?e.workdays:[1,2,3,4,5];
+  const isScheduledWorkday=scheduledDays.includes(weekdayNumber);
+  const defaultStatus=linkedAbsence?(absenceType.includes("отпуск")?"vacation":absenceType.includes("больнич")?"sick":"absence"):(isScheduledWorkday?"unmarked":"weekend");
   const selectedStatus=saved.status||defaultStatus;
   const dateLabel=new Date(year,monthNumber-1,index+1).toLocaleDateString("ru-RU",{weekday:"short"});
   const options=statuses.map(([value,label])=>'<option value="'+value+'" '+(selectedStatus===value?"selected":"")+'>'+label+'</option>').join("");
-  return '<tr data-day="'+date+'"><td>'+date+'<div class="muted mini">'+dateLabel+'</div></td><td><select data-day-status>'+options+'</select></td><td><input data-day-hours type="number" min="0" max="24" step=".25" value="'+(Number(saved.hours)||0)+'" style="width:82px"></td><td><input data-day-note value="'+esc(saved.note||"")+'" placeholder="Комментарий"></td></tr>';
+  return '<tr data-day="'+date+'"><td>'+date+'<div class="muted mini">'+dateLabel+'</div></td><td><select data-day-status>'+options+'</select></td><td><input data-day-hours type="number" min="0" max="24" step=".25" placeholder="'+(Number(e.dailyHours)||8)+'" value="'+(Number(saved.hours)||0)+'" style="width:82px"></td><td><input data-day-note value="'+esc(saved.note||"")+'" placeholder="Комментарий"></td></tr>';
  }).join("");
  modal('<div class="modal-top"><h2>Табель · '+esc(e.name)+' · '+month+'</h2><button class="x" onclick="closeModal()">×</button></div><form id="ts-form" class="formgrid"><input type="hidden" name="month" value="'+month+'"><label class="field">Период<input value="'+month+'" readonly></label><label class="field">Премия за месяц, ₽<input name="bonus" type="number" min="0" step=".01" value="'+(Number(t.bonus)||0)+'"></label><label class="field wide">Общий комментарий<input name="note" value="'+esc(t.note||"")+'"></label>'+(legacyHours?'<div class="wide notice">Ранее введённые часы без ежедневной разбивки сохраняются отдельно: '+legacyHours+' ч. Они включены в итог, чтобы старые данные не потерялись.</div>':"")+' <div class="wide table-wrap"><table><thead><tr><th>Дата</th><th>Отметка</th><th>Часы</th><th>Комментарий</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="wide notice">Подтверждённые отсутствия подставляются в табель как отпуск, больничный или иное отсутствие. Проверьте каждую отметку: эти записи пока не пересчитывают оплату автоматически. Неотмеченные дни не включаются в часы.</div><div class="wide actions"><button class="btn" type="submit">Сохранить ежедневные отметки</button></div></form>');
  document.getElementById("ts-form").onsubmit=ev=>{
