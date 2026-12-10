@@ -8,6 +8,9 @@ on:
       - "MedBeri/warehouse-prototype/**"
       - ".github/workflows/build-medberi-windows.yml"
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
