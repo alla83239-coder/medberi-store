@@ -190,9 +190,6 @@ drop policy if exists hr_employees_update on public.hr_employees;
 create policy hr_employees_update on public.hr_employees
 for update to authenticated using (public.hr_can_manage()) with check (public.hr_can_manage());
 drop policy if exists hr_employees_delete on public.hr_employees;
-create policy hr_employees_delete on public.hr_employees
-for delete to authenticated using (exists(select 1 from public.hr_users u
-  where u.user_id=auth.uid() and u.active and u.role='owner'));
 
 -- Sensitive identity fields and document/family registries are restricted.
 drop policy if exists hr_private_read on public.hr_employee_private;
@@ -232,8 +229,9 @@ create policy hr_audit_read on public.hr_audit_log
 for select to authenticated using (public.hr_can_view_sensitive());
 
 grant select on public.hr_users to authenticated;
-grant select,insert,update,delete on public.hr_employees,
+grant select,insert,update on public.hr_employees,
   public.hr_employment_terms to authenticated;
+revoke delete on public.hr_employees, public.hr_employment_terms from authenticated;
 grant select,insert,update,delete on public.hr_employee_private,
   public.hr_employee_documents,public.hr_family_members to authenticated;
 grant select on public.hr_audit_log to authenticated;
