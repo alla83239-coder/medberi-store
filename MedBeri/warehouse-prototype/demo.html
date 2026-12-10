@@ -200,6 +200,9 @@ function openEmployee(id){
  const documentRows=docs.map(d=>'<tr><td>'+esc(d.name)+'</td><td>'+esc(d.mime||"—")+'</td><td>'+Math.ceil((Number(d.size)||0)/1024)+' КБ</td><td>'+esc(d.addedAt||"—")+'</td><td><button class="btn secondary" type="button" onclick="downloadEmployeeDocument('+e.id+','+d.id+')">Скачать</button> <button class="btn secondary" type="button" onclick="removeEmployeeDocument('+e.id+','+d.id+')">Удалить</button></td></tr>').join("");
  const value=(key)=>esc(e[key]??"");
  const familyText=(e.familyMembers||[]).map(member=>[member.relation||"",member.name||"",member.birthDate||"",member.dependent?"да":"нет"].join(" | ")).join("\n");
+ const workingDays=Array.isArray(e.workdays)?e.workdays:[1,2,3,4,5];
+ const weekdays=[[1,"Пн"],[2,"Вт"],[3,"Ср"],[4,"Чт"],[5,"Пт"],[6,"Сб"],[7,"Вс"]];
+ const workdayControls=weekdays.map(([day,label])=>'<label class="field" style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="workdays" value="'+day+'" '+(workingDays.includes(day)?"checked":"")+' style="width:auto"> '+label+'</label>').join("");
  const selected=(key,v)=>e[key]===v?"selected":"";
  const docsUpload=isDesktop
   ?'<label class="field wide">Скан / документ сотрудника<input name="documents" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"><span class="muted mini">PDF/JPEG/PNG/WEBP, не более 5 МБ на файл. Файл хранится внутри зашифрованной локальной базы.</span></label>'
@@ -238,6 +241,10 @@ function openEmployee(id){
   <label class="field">Дата приёма<input name="hireDate" type="date" value="${value("hireDate")}"></label>
   <label class="field">Дата увольнения<input name="dismissalDate" type="date" value="${value("dismissalDate")}"></label>
   <label class="field">График / режим<input name="schedule" value="${value("schedule")}"></label>
+  <div class="field wide"><span>Рабочие дни недели</span><div class="actions">${workdayControls}</div></div>
+  <label class="field">План часов в день<input name="dailyHours" type="number" min="0" max="24" step=".25" value="${Number(e.dailyHours)||8}"></label>
+  <label class="field">Начало смены<input name="shiftStart" type="time" value="${value("shiftStart")}"></label>
+  <label class="field">Окончание смены<input name="shiftEnd" type="time" value="${value("shiftEnd")}"></label>
   <label class="field">Система оплаты<select name="payType"><option value="salary" ${selected("payType","salary")}>Оклад за месяц</option><option value="hourly" ${selected("payType","hourly")}>Почасовая</option></select></label>
   <label class="field">Ставка, ₽<input name="rate" type="number" min="0" step=".01" required value="${Number(e.rate)||0}"></label>
   <label class="field">Статус<select name="active"><option value="true" ${e.active!==false?"selected":""}>Работает</option><option value="false" ${e.active===false?"selected":""}>Не работает</option></select></label>
@@ -255,6 +262,9 @@ function openEmployee(id){
   delete f.documents;
   f.familyMembers=String(f.familyText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{const parts=line.split("|").map(part=>part.trim());return {relation:parts[0]||"",name:parts[1]||"",birthDate:parts[2]||"",dependent:/^(да|yes|true|1)$/i.test(parts[3]||"")}});
   delete f.familyText;
+  f.workdays=Array.from(form.querySelectorAll('input[name="workdays"]:checked')).map(input=>Number(input.value));
+  if(!f.workdays.length)return alert("Выберите хотя бы один рабочий день недели.");
+  f.dailyHours=Number(f.dailyHours)||8;
   f.rate=Number(f.rate);
   f.active=f.active==="true";
   if(f.hireDate&&f.dismissalDate&&f.dismissalDate<f.hireDate)return alert("Дата увольнения не может быть раньше даты приёма.");
