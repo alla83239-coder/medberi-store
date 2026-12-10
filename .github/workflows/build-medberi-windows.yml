@@ -2,6 +2,11 @@ name: Build MedBeri for Windows
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "MedBeri/desktop/**"
+      - "MedBeri/warehouse-prototype/**"
+      - ".github/workflows/build-medberi-windows.yml"
 
 jobs:
   build:
@@ -19,7 +24,6 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
           targets: x86_64-pc-windows-msvc
       - name: Install dependencies
         run: npm install
