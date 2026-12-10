@@ -1,0 +1,5 @@
+node_modules/
+frontend-dist/
+src-tauri/target/
+src-tauri/icons/icon.png
+src-tauri/icons/icon.ico
