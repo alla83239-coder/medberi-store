@@ -47,7 +47,7 @@ const blank=()=>({items:structuredClone(seed),receipts:[],moves:[],orders:[],exp
 const blankLocal=()=>({items:[],receipts:[],moves:[],orders:[],expenses:[],inventories:[],suppliers:[],nextReceipt:1,employees:[],timesheets:[],payrolls:[],payments:[],absences:[],hrEvents:[],hrDocuments:[],nextEmployee:1});
 const isDesktop=!!(window.__TAURI__&&window.__TAURI__.core&&window.__TAURI__.core.invoke);
 const tauriInvoke=isDesktop?window.__TAURI__.core.invoke:null;
-let localVaultUnlocked=false,localSaveChain=Promise.resolve(),localSaveErrorShown=false;
+let localVaultUnlocked=false,localSaveChain=Promise.resolve(),localSaveError=null,localSaveErrorShown=false;
 let db;try{db=isDesktop?blankLocal():(JSON.parse(localStorage.getItem("mb-warehouse-prototype-v2"))||blank())}catch{db=isDesktop?blankLocal():blank()}
 db.employees??=[];db.timesheets??=[];db.payrolls??=[];db.payments??=[];db.absences??=[];db.hrEvents??=[];db.hrDocuments??=[];db.nextEmployee??=1;
 let page="overview",activeModule="warehouse",receiptLines=[],editingReceiptId=null;
@@ -59,7 +59,8 @@ const save=()=>{
  if(isDesktop){
   if(!localVaultUnlocked)return false;
   const snapshot=JSON.stringify(db);
-  localSaveChain=localSaveChain.then(()=>tauriInvoke("vault_write",{payload:snapshot})).catch(err=>{
+  localSaveChain=localSaveChain.then(async()=>{await tauriInvoke("vault_write",{payload:snapshot});localSaveError=null}).catch(err=>{
+   localSaveError=err;
    console.error("Local encrypted database save failed",err);
    document.getElementById("demo-role-label").textContent="ОШИБКА СОХРАНЕНИЯ";
    if(!localSaveErrorShown){localSaveErrorShown=true;alert("Не удалось сохранить зашифрованную локальную базу. Не закрывайте приложение до устранения ошибки. "+String(err));}
@@ -466,6 +467,7 @@ async function configureDesktopVault(){
    db=normalizeLocalDb(saved?JSON.parse(saved):null);
    localVaultUnlocked=true;
    localSaveErrorShown=false;
+   localSaveError=null;
    demoRole="owner";
    document.body.dataset.role="owner";
    roleSelect.value="owner";
@@ -499,6 +501,7 @@ function restoreLocalBackup(){
   button.disabled=true;
   try{
    await localSaveChain;
+   if(localSaveError)throw localSaveError;
    const data=new Uint8Array(await file.arrayBuffer());
    let binary="";
    for(let offset=0;offset<data.length;offset+=0x8000){
@@ -509,6 +512,7 @@ function restoreLocalBackup(){
    db=normalizeLocalDb(saved?JSON.parse(saved):null);
    localVaultUnlocked=true;
    localSaveErrorShown=false;
+   localSaveError=null;
    render();
    closeModal();
    alert("Локальная база восстановлена из резервной копии.");
@@ -537,13 +541,14 @@ async function createLocalBackup(){
 }
 document.getElementById("vault-restore").addEventListener("click",restoreLocalBackup);
 document.getElementById("vault-backup").addEventListener("click",async()=>{
- try{await localSaveChain;await createLocalBackup()}
+ try{await localSaveChain;if(localSaveError)throw localSaveError;await createLocalBackup()}
  catch(error){alert("Не удалось создать резервную копию: "+String(error))}
 });
 document.getElementById("demo-logout").addEventListener("click",async()=>{
  if(isDesktop){
   try{
    await localSaveChain;
+   if(localSaveError)throw localSaveError;
    await tauriInvoke("vault_lock");
    localVaultUnlocked=false;
    demoApp.hidden=true;
