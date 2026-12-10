@@ -12,6 +12,165 @@ body[data-role="viewer"] #view button:not([data-page]){display:none!important}bo
 .demo-login-brand{text-align:center;margin-bottom:20px}.demo-login-brand .flower{font-size:38px;color:var(--gold)}.demo-login-brand b{display:block;font-size:28px}.demo-login-brand small{display:block;margin-top:7px;letter-spacing:2px;color:var(--muted)}
 .demo-login-card h1{font-size:21px;margin:12px 0}.demo-login-card p{color:var(--muted);font-size:12px;line-height:1.6}.demo-login-card form{display:grid;gap:12px;margin-top:18px}.demo-login-card .field{font-size:11px}.demo-login-card .btn{width:100%;margin-top:5px}.demo-credentials{margin-top:15px;padding:12px;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;font-size:11px;line-height:1.7;color:#755326}
 .demo-login-error{min-height:18px;color:#a9381e;font-size:11px;font-weight:700}
+
+/* Accessible employee-card and modal layout */
+#modal-root .modal-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: clamp(10px, 2vw, 24px);
+  background: rgba(33, 22, 13, .68);
+  isolation: isolate;
+}
+#modal-root .modal {
+  position: relative;
+  z-index: 1;
+  width: min(1040px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: #fffaf1 !important;
+  background-image: none !important;
+  color: #392719;
+  opacity: 1;
+  border: 1px solid #eadcc5;
+  border-radius: 20px;
+  padding: 24px 30px 28px;
+  box-shadow: 0 24px 80px rgba(30, 20, 12, .32);
+}
+#modal-root .modal-top {
+  position: sticky;
+  top: -24px;
+  z-index: 6;
+  margin: -24px -30px 18px;
+  padding: 16px 30px 14px;
+  background: #fffaf1;
+  border-bottom: 1px solid #eadcc5;
+}
+#modal-root .modal-top h2 {
+  margin: 0;
+  color: #392719;
+  font-size: 21px;
+  line-height: 1.3;
+}
+#modal-root .modal .formgrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px 20px;
+}
+#modal-root .modal .formgrid > .wide {
+  grid-column: 1 / -1;
+}
+#modal-root .modal .formgrid h3 {
+  margin: 12px 0 0;
+  padding: 10px 13px;
+  border-left: 4px solid #d6a342;
+  border-radius: 9px;
+  background: #f5ecde;
+  color: #4a3520;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#modal-root .modal .field {
+  gap: 7px;
+  color: #59432c;
+  font-size: 11px;
+  line-height: 1.4;
+}
+#modal-root .modal .field input,
+#modal-root .modal .field select,
+#modal-root .modal .field textarea {
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #dfcfb3;
+  border-radius: 10px;
+  background: #fff;
+  color: #392719;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#modal-root .modal .field textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+#modal-root .modal .field input:focus,
+#modal-root .modal .field select:focus,
+#modal-root .modal .field textarea:focus {
+  border-color: #bd842f;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(214, 163, 66, .18);
+}
+#modal-root .modal .field input[type="checkbox"] {
+  min-height: 0;
+  accent-color: #b8791d;
+}
+#modal-root .modal .muted {
+  color: #7e6a51;
+}
+#modal-root .modal .table-wrap {
+  max-width: 100%;
+  border-color: #e6d8c2;
+  background: #fff;
+}
+#modal-root .modal .table-wrap th {
+  background: #f4ead9;
+  color: #5d472f;
+}
+#modal-root .modal .table-wrap td {
+  color: #493722;
+  line-height: 1.45;
+}
+#modal-root .modal .notice {
+  background: #fff4dc;
+  border-color: #ead4a8;
+  color: #694c20;
+}
+#modal-root .modal #employee-form > .wide.actions:last-child {
+  position: sticky;
+  bottom: -28px;
+  z-index: 5;
+  justify-content: flex-end;
+  margin: 14px -30px -28px;
+  padding: 14px 30px;
+  border-top: 1px solid #eadcc5;
+  background: rgba(255, 250, 241, .98);
+}
+#modal-root .modal .actions .btn {
+  min-height: 40px;
+  padding: 10px 16px;
+}
+@media (max-width: 700px) {
+  #modal-root .modal-back {
+    align-items: flex-start;
+    padding: 8px;
+  }
+  #modal-root .modal {
+    width: 100%;
+    max-height: calc(100dvh - 16px);
+    padding: 18px 16px 20px;
+    border-radius: 16px;
+  }
+  #modal-root .modal-top {
+    top: -18px;
+    margin: -18px -16px 14px;
+    padding: 13px 16px;
+  }
+  #modal-root .modal .formgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  #modal-root .modal .formgrid > .wide {
+    grid-column: 1;
+  }
+  #modal-root .modal #employee-form > .wide.actions:last-child {
+    bottom: -20px;
+    margin: 12px -16px -20px;
+    padding: 12px 16px;
+  }
+}
+
 </style></head><body>
 <div id="demo-login-screen">
   <section class="demo-login-card">
