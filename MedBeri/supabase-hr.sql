@@ -244,7 +244,7 @@ revoke all on sequence public.hr_audit_log_id_seq from authenticated;
 create or replace function public.hr_reject_audit_mutation()
 returns trigger language plpgsql
 set search_path = pg_catalog, public, pg_temp
-as $
+as $$
 begin
   raise exception 'HR audit log is immutable';
 end;
