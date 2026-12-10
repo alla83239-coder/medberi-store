@@ -190,13 +190,120 @@ function hr(){
  const active=db.employees.filter(e=>e.active!==false);
  document.getElementById("view").innerHTML='<div class="section-head"><h2>Штат и карточки сотрудников</h2><div class="actions"><button class="btn secondary" onclick="exportEmployeesXlsx()">Excel</button><button class="btn" onclick="openEmployee()">＋ Добавить сотрудника</button></div></div><div class="grid stats"><div class="card"><div class="stat-label">Всего сотрудников</div><div class="stat-value">'+db.employees.length+'</div></div><div class="card"><div class="stat-label">Работают</div><div class="stat-value">'+active.length+'</div></div><div class="card"><div class="stat-label">Окладная оплата</div><div class="stat-value">'+active.filter(e=>e.payType==="salary").length+'</div></div><div class="card"><div class="stat-label">Почасовая оплата</div><div class="stat-value">'+active.filter(e=>e.payType==="hourly").length+'</div></div></div>'+(db.employees.length?'<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th>Подразделение</th><th>Вид оплаты</th><th>Ставка, ₽</th><th>Статус</th><th></th></tr></thead><tbody>'+db.employees.map(e=>'<tr><td><b>'+esc(e.name)+'</b><div class="muted mini">'+esc(e.phone||"")+'</div></td><td>'+esc(e.position||"—")+'</td><td>'+esc(e.department||"—")+'</td><td>'+(e.payType==="hourly"?"Почасовая":"Оклад")+'</td><td>'+money(e.rate)+'</td><td>'+badge(e.active===false?"Не работает":"Работает")+'</td><td><button class="btn secondary" onclick="openEmployee('+e.id+')">Карточка</button></td></tr>').join("")+'</tbody></table></div>':'<div class="card empty">Сотрудников пока нет. Добавьте первую карточку. Данные в этом разделе сохраняются только в локальной демобазе.</div>');
 }
+
 function openEmployee(id){
  if(!requireDemoWrite())return;
- const e=id?db.employees.find(x=>x.id===id):{name:"",position:"",department:"",phone:"",email:"",payType:"salary",rate:0,active:true};
+ const e=id?db.employees.find(x=>x.id===id):{name:"",position:"",department:"",phone:"",email:"",payType:"salary",rate:0,active:true,documents:[]};
  if(!e)return;
- modal('<div class="modal-top"><h2>'+(id?"Карточка сотрудника":"Новый сотрудник")+'</h2><button class="x" onclick="closeModal()">×</button></div><form id="employee-form" class="formgrid"><label class="field">ФИО<input name="name" required value="'+esc(e.name)+'"></label><label class="field">Должность<input name="position" value="'+esc(e.position)+'"></label><label class="field">Подразделение<input name="department" value="'+esc(e.department)+'"></label><label class="field">Телефон<input name="phone" value="'+esc(e.phone)+'"></label><label class="field">E-mail<input name="email" type="email" value="'+esc(e.email)+'"></label><label class="field">Система оплаты<select name="payType"><option value="salary" '+(e.payType==="salary"?"selected":"")+'>Оклад за месяц</option><option value="hourly" '+(e.payType==="hourly"?"selected":"")+'>Почасовая</option></select></label><label class="field">Ставка, ₽<input name="rate" type="number" min="0" step=".01" required value="'+e.rate+'"></label><label class="field">Статус<select name="active"><option value="true" '+(e.active!==false?"selected":"")+'>Работает</option><option value="false" '+(e.active===false?"selected":"")+'>Не работает</option></select></label><div class="wide actions"><button class="btn" type="submit">Сохранить карточку</button><button class="btn secondary" type="button" onclick="closeModal()">Отмена</button></div></form>');
- document.getElementById("employee-form").onsubmit=ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));f.rate=Number(f.rate);f.active=f.active==="true";if(id)Object.assign(e,f);else db.employees.push({...f,id:db.nextEmployee++});save();closeModal();hr()};
+ const docs=Array.isArray(e.documents)?e.documents:[];
+ const documentRows=docs.map(d=>'<tr><td>'+esc(d.name)+'</td><td>'+esc(d.mime||"—")+'</td><td>'+Math.ceil((Number(d.size)||0)/1024)+' КБ</td><td>'+esc(d.addedAt||"—")+'</td><td><button class="btn secondary" type="button" onclick="downloadEmployeeDocument('+e.id+','+d.id+')">Скачать</button> <button class="btn secondary" type="button" onclick="removeEmployeeDocument('+e.id+','+d.id+')">Удалить</button></td></tr>').join("");
+ const value=(key)=>esc(e[key]??"");
+ const selected=(key,v)=>e[key]===v?"selected":"";
+ const docsUpload=isDesktop
+  ?'<label class="field wide">Скан / документ сотрудника<input name="documents" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"><span class="muted mini">PDF/JPEG/PNG/WEBP, не более 5 МБ на файл. Файл хранится внутри зашифрованной локальной базы.</span></label>'
+  :'<p class="muted wide">Прикрепление файлов доступно только в настольной версии с локальной зашифрованной базой. В браузерной демонстрации храните только синтетические данные.</p>';
+ modal(`<div class="modal-top"><h2>${id?"Карточка сотрудника":"Новый сотрудник"}</h2><button class="x" onclick="closeModal()">×</button></div>
+ <form id="employee-form" class="formgrid">
+  <div class="wide"><h3>Основные сведения</h3></div>
+  <label class="field">ФИО *<input name="name" required value="${value("name")}"></label>
+  <label class="field">Табельный номер<input name="personnelNo" value="${value("personnelNo")}"></label>
+  <label class="field">Дата рождения<input name="birthDate" type="date" value="${value("birthDate")}"></label>
+  <label class="field">Пол<select name="gender"><option value="">Не указан</option><option value="female" ${selected("gender","female")}>Женский</option><option value="male" ${selected("gender","male")}>Мужской</option></select></label>
+  <label class="field">Гражданство<input name="citizenship" value="${value("citizenship")}"></label>
+  <label class="field">Место рождения<input name="birthPlace" value="${value("birthPlace")}"></label>
+  <label class="field">Семейное положение<select name="maritalStatus"><option value="">Не указано</option><option value="single" ${selected("maritalStatus","single")}>Не состоит в браке</option><option value="married" ${selected("maritalStatus","married")}>Состоит в браке</option><option value="divorced" ${selected("maritalStatus","divorced")}>Разведён(а)</option><option value="widowed" ${selected("maritalStatus","widowed")}>Вдовец/вдова</option></select></label>
+  <label class="field">Телефон<input name="phone" type="tel" value="${value("phone")}"></label>
+  <label class="field">E-mail<input name="email" type="email" value="${value("email")}"></label>
+  <div class="wide"><h3>Идентификаторы и паспорт</h3></div>
+  <label class="field">СНИЛС<input name="snils" value="${value("snils")}"></label>
+  <label class="field">ИНН<input name="inn" value="${value("inn")}"></label>
+  <label class="field">Паспорт: серия<input name="passportSeries" value="${value("passportSeries")}"></label>
+  <label class="field">Паспорт: номер<input name="passportNumber" value="${value("passportNumber")}"></label>
+  <label class="field">Кем выдан<input name="passportIssuedBy" value="${value("passportIssuedBy")}"></label>
+  <label class="field">Дата выдачи<input name="passportIssueDate" type="date" value="${value("passportIssueDate")}"></label>
+  <label class="field">Код подразделения<input name="passportDivisionCode" value="${value("passportDivisionCode")}"></label>
+  <label class="field">Адрес регистрации<input name="registrationAddress" value="${value("registrationAddress")}"></label>
+  <label class="field">Адрес проживания<input name="residenceAddress" value="${value("residenceAddress")}"></label>
+  <label class="field">Экстренный контакт<input name="emergencyContactName" value="${value("emergencyContactName")}"></label>
+  <label class="field">Кем приходится<input name="emergencyContactRelation" value="${value("emergencyContactRelation")}"></label>
+  <label class="field">Телефон экстренного контакта<input name="emergencyContactPhone" value="${value("emergencyContactPhone")}"></label>
+  <div class="wide"><h3>Работа и оплата</h3></div>
+  <label class="field">Должность<input name="position" value="${value("position")}"></label>
+  <label class="field">Подразделение<input name="department" value="${value("department")}"></label>
+  <label class="field">Место работы<input name="workLocation" value="${value("workLocation")}"></label>
+  <label class="field">Вид занятости<select name="employmentType"><option value="">Не указан</option><option value="main" ${selected("employmentType","main")}>Основное место работы</option><option value="part_time" ${selected("employmentType","part_time")}>Внутреннее совместительство</option><option value="external_part_time" ${selected("employmentType","external_part_time")}>Внешнее совместительство</option><option value="civil_contract" ${selected("employmentType","civil_contract")}>ГПХ</option></select></label>
+  <label class="field">Дата приёма<input name="hireDate" type="date" value="${value("hireDate")}"></label>
+  <label class="field">Дата увольнения<input name="dismissalDate" type="date" value="${value("dismissalDate")}"></label>
+  <label class="field">График / режим<input name="schedule" value="${value("schedule")}"></label>
+  <label class="field">Система оплаты<select name="payType"><option value="salary" ${selected("payType","salary")}>Оклад за месяц</option><option value="hourly" ${selected("payType","hourly")}>Почасовая</option></select></label>
+  <label class="field">Ставка, ₽<input name="rate" type="number" min="0" step=".01" required value="${Number(e.rate)||0}"></label>
+  <label class="field">Статус<select name="active"><option value="true" ${e.active!==false?"selected":""}>Работает</option><option value="false" ${e.active===false?"selected":""}>Не работает</option></select></label>
+  <label class="field wide">Примечание<textarea name="notes" rows="2">${value("notes")}</textarea></label>
+  <div class="wide"><h3>Документы сотрудника (${docs.length})</h3><div class="table-wrap"><table><thead><tr><th>Файл</th><th>Тип</th><th>Размер</th><th>Добавлен</th><th>Действие</th></tr></thead><tbody>${documentRows||'<tr><td colspan="5" class="muted">Документы ещё не прикреплены.</td></tr>'}</tbody></table></div></div>
+  ${docsUpload}
+  <div class="wide notice">${isDesktop?"Конфиденциальные сведения и вложения сохраняются в зашифрованной базе на этом компьютере.":"Это публичная демонстрация в браузере. Не вводите реальные паспортные данные, СНИЛС, ИНН или семейные сведения."}</div>
+  <div class="wide actions"><button class="btn" type="submit">Сохранить карточку</button><button class="btn secondary" type="button" onclick="closeModal()">Отмена</button></div>
+ </form>`);
+ document.getElementById("employee-form").onsubmit=async ev=>{
+  ev.preventDefault();
+  const form=ev.target;
+  const f=Object.fromEntries(new FormData(form));
+  const files=Array.from(form.elements.documents?.files||[]);
+  delete f.documents;
+  f.rate=Number(f.rate);
+  f.active=f.active==="true";
+  if(f.hireDate&&f.dismissalDate&&f.dismissalDate<f.hireDate)return alert("Дата увольнения не может быть раньше даты приёма.");
+  if(f.personnelNo&&db.employees.some(x=>x.id!==e.id&&x.personnelNo===f.personnelNo))return alert("Такой табельный номер уже используется.");
+  for(const file of files){
+   if(file.size>5*1024*1024)return alert("Файл «"+file.name+"» больше 5 МБ.");
+   if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(file.type))return alert("Недопустимый формат файла: "+file.name);
+  }
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  try{
+   if(!Array.isArray(e.documents))e.documents=[];
+   for(const file of files){
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    let binary="";
+    for(let offset=0;offset<bytes.length;offset+=0x8000){
+     binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
+    }
+    e.documents.push({id:Date.now()+Math.random(),name:file.name,mime:file.type,size:file.size,addedAt:new Date().toISOString().slice(0,10),base64:btoa(binary)});
+   }
+   Object.assign(e,f);
+   if(!id){e.id=db.nextEmployee++;db.employees.push(e);}
+   save();
+   closeModal();
+   hr();
+  }catch(error){
+   alert("Не удалось сохранить карточку или документ: "+String(error));
+   button.disabled=false;
+  }
+ };
 }
+function downloadEmployeeDocument(employeeId,documentId){
+ const employee=db.employees.find(x=>x.id===employeeId);
+ const doc=employee?.documents?.find(x=>x.id===documentId);
+ if(!doc?.base64)return alert("Файл не найден.");
+ try{
+  const binary=atob(doc.base64),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const blob=new Blob([bytes],{type:doc.mime||"application/octet-stream"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=doc.name||"employee-document";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+ }catch(error){alert("Не удалось открыть документ: "+String(error))}
+}
+function removeEmployeeDocument(employeeId,documentId){
+ if(!requireDemoWrite())return;
+ const employee=db.employees.find(x=>x.id===employeeId);
+ if(!employee||!Array.isArray(employee.documents))return;
+ if(!confirm("Удалить прикреплённый документ?"))return;
+ employee.documents=employee.documents.filter(x=>x.id!==documentId);
+ save();
+ openEmployee(employeeId);
+}
+
 function timesheet(){
  const month=new Date().toISOString().slice(0,7);
  document.getElementById("view").innerHTML='<div class="section-head"><h2>Учёт рабочего времени</h2><div class="actions"><button class="btn secondary" onclick="exportTimesheetXlsx('+JSON.stringify(month)+')">Скачать табель Excel</button><span class="muted mini">Месяц: '+month+'</span></div></div><div class="notice">Демо-табель: вводятся фактически отработанные часы и премия за месяц. Производственный календарь, сменные графики, отпуска и больничные будут отдельными кадровыми документами.</div>'+(db.employees.filter(e=>e.active!==false).length?'<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Тип оплаты</th><th>Часы за месяц</th><th>Премия, ₽</th><th>Комментарий</th><th></th></tr></thead><tbody>'+db.employees.filter(e=>e.active!==false).map(e=>{const t=db.timesheets.find(x=>x.employeeId===e.id&&x.month===month)||{};return '<tr><td><b>'+esc(e.name)+'</b></td><td>'+(e.payType==="hourly"?"Почасовая":"Оклад")+'</td><td>'+(t.hours??"—")+'</td><td>'+(t.bonus?money(t.bonus):"—")+'</td><td>'+esc(t.note||"")+'</td><td><button class="btn secondary" onclick="editTimesheet('+e.id+')">Внести</button></td></tr>'}).join("")+'</tbody></table></div>':'<div class="card empty">Сначала добавьте сотрудников в разделе «Сотрудники».</div>');
