@@ -147,8 +147,9 @@ fn vault_status(vault: State<'_, LocalVault>) -> Result<VaultStatus, String> {
 }
 
 #[tauri::command]
-fn vault_initialize(password: String, vault: State<'_, LocalVault>) -> Result<(), String> {
+fn vault_initialize(mut password: String, vault: State<'_, LocalVault>) -> Result<(), String> {
     if password.chars().count() < 12 {
+        password.zeroize();
         return Err("Задайте пароль длиной не менее 12 символов".to_string());
     }
 
@@ -161,12 +162,15 @@ fn vault_initialize(password: String, vault: State<'_, LocalVault>) -> Result<()
         )
         .map_err(|error| error.to_string())?;
     if exists {
+        password.zeroize();
         return Err("Локальное хранилище уже создано. Используйте вход по паролю.".to_string());
     }
 
     let mut salt = [0u8; SALT_BYTES];
     OsRng.fill_bytes(&mut salt);
-    let mut key = derive_key(&password, &salt)?;
+    let derived_key = derive_key(&password, &salt);
+    password.zeroize();
+    let mut key = derived_key?;
     let (verifier_nonce, verifier) = encrypt(&key, VERIFIER_TEXT, VERIFIER_AAD)?;
     let (data_nonce, empty_data) = encrypt(&key, b"null", DATA_AAD)?;
 
@@ -192,7 +196,7 @@ fn vault_initialize(password: String, vault: State<'_, LocalVault>) -> Result<()
 }
 
 #[tauri::command]
-fn vault_unlock(password: String, vault: State<'_, LocalVault>) -> Result<(), String> {
+fn vault_unlock(mut password: String, vault: State<'_, LocalVault>) -> Result<(), String> {
     let connection = open_database(&vault.path)?;
     let metadata: Option<(Vec<u8>, Vec<u8>, Vec<u8>)> = connection
         .query_row(
@@ -202,10 +206,17 @@ fn vault_unlock(password: String, vault: State<'_, LocalVault>) -> Result<(), St
         )
         .optional()
         .map_err(|error| error.to_string())?;
-    let (salt, nonce, verifier) =
-        metadata.ok_or_else(|| "Локальное хранилище ещё не создано".to_string())?;
+    let (salt, nonce, verifier) = match metadata {
+        Some(value) => value,
+        None => {
+            password.zeroize();
+            return Err("Локальное хранилище ещё не создано".to_string());
+        }
+    };
 
-    let mut key = derive_key(&password, &salt)?;
+    let derived_key = derive_key(&password, &salt);
+    password.zeroize();
+    let mut key = derived_key?;
     let verified = decrypt(&key, &nonce, &verifier, VERIFIER_AAD)
         .map(|value| value.as_slice() == VERIFIER_TEXT)
         .unwrap_or(false);
@@ -408,8 +419,8 @@ fn vault_lock(vault: State<'_, LocalVault>) -> Result<(), String> {
 
 #[tauri::command]
 fn vault_backup(vault: State<'_, LocalVault>) -> Result<String, String> {
-    let key = active_key(&vault)?;
-    drop(key);
+    let mut key = active_key(&vault)?;
+    key.zeroize();
     let bytes = fs::read(&vault.path).map_err(|error| error.to_string())?;
     Ok(BASE64.encode(bytes))
 }
