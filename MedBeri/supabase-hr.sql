@@ -253,4 +253,74 @@ drop trigger if exists hr_audit_immutable on public.hr_audit_log;
 create trigger hr_audit_immutable before update or delete on public.hr_audit_log
 for each row execute function public.hr_reject_audit_mutation();
 
+
+-- Автоматический аудит без копирования паспортных/налоговых значений в журнал.
+-- В details сохраняются только имена изменённых полей, не сами персональные данные.
+create or replace function public.hr_write_change_audit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v_old jsonb;
+  v_new jsonb;
+  v_employee_id uuid;
+  v_entity_id uuid;
+  v_changed text[] := array[]::text[];
+  v_key text;
+begin
+  if TG_OP <> 'INSERT' then v_old := to_jsonb(OLD); end if;
+  if TG_OP <> 'DELETE' then v_new := to_jsonb(NEW); end if;
+
+  v_entity_id := coalesce((v_new->>'id')::uuid,(v_old->>'id')::uuid);
+  v_employee_id := coalesce(
+    (v_new->>'employee_id')::uuid,
+    (v_old->>'employee_id')::uuid,
+    v_entity_id
+  );
+
+  if TG_OP = 'INSERT' then
+    select array_agg(key order by key) into v_changed from jsonb_object_keys(v_new) as key;
+  elsif TG_OP = 'DELETE' then
+    select array_agg(key order by key) into v_changed from jsonb_object_keys(v_old) as key;
+  else
+    for v_key in select key from jsonb_object_keys(v_new) as key loop
+      if v_new->v_key is distinct from v_old->v_key then
+        v_changed := array_append(v_changed,v_key);
+      end if;
+    end loop;
+  end if;
+
+  insert into public.hr_audit_log(actor_id,employee_id,action,entity_type,entity_id,details)
+  values(
+    auth.uid(),v_employee_id,lower(TG_OP),TG_TABLE_NAME,v_entity_id,
+    jsonb_build_object('changed_fields',coalesce(v_changed,array[]::text[]))
+  );
+
+  if TG_OP = 'DELETE' then return OLD; end if;
+  return NEW;
+end;
+$function$;
+
+drop trigger if exists hr_employees_audit on public.hr_employees;
+create trigger hr_employees_audit after insert or update or delete on public.hr_employees
+for each row execute function public.hr_write_change_audit();
+
+drop trigger if exists hr_employee_private_audit on public.hr_employee_private;
+create trigger hr_employee_private_audit after insert or update or delete on public.hr_employee_private
+for each row execute function public.hr_write_change_audit();
+
+drop trigger if exists hr_employee_documents_audit on public.hr_employee_documents;
+create trigger hr_employee_documents_audit after insert or update or delete on public.hr_employee_documents
+for each row execute function public.hr_write_change_audit();
+
+drop trigger if exists hr_family_members_audit on public.hr_family_members;
+create trigger hr_family_members_audit after insert or update or delete on public.hr_family_members
+for each row execute function public.hr_write_change_audit();
+
+drop trigger if exists hr_employment_terms_audit on public.hr_employment_terms;
+create trigger hr_employment_terms_audit after insert or update or delete on public.hr_employment_terms
+for each row execute function public.hr_write_change_audit();
+
 commit;
