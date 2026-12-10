@@ -230,17 +230,15 @@ with check (public.hr_can_manage());
 drop policy if exists hr_audit_read on public.hr_audit_log;
 create policy hr_audit_read on public.hr_audit_log
 for select to authenticated using (public.hr_can_view_sensitive());
-drop policy if exists hr_audit_insert on public.hr_audit_log;
-create policy hr_audit_insert on public.hr_audit_log
-for insert to authenticated with check (public.hr_can_view_sensitive());
 
 grant select on public.hr_users to authenticated;
 grant select,insert,update,delete on public.hr_employees,
   public.hr_employment_terms to authenticated;
 grant select,insert,update,delete on public.hr_employee_private,
   public.hr_employee_documents,public.hr_family_members to authenticated;
-grant select,insert on public.hr_audit_log to authenticated;
-grant usage,select on sequence public.hr_audit_log_id_seq to authenticated;
+grant select on public.hr_audit_log to authenticated;
+revoke insert,update,delete on public.hr_audit_log from authenticated;
+revoke all on sequence public.hr_audit_log_id_seq from authenticated;
 
 -- Append-only audit log.
 create or replace function public.hr_reject_audit_mutation()
@@ -281,11 +279,11 @@ begin
   );
 
   if TG_OP = 'INSERT' then
-    select array_agg(key order by key) into v_changed from jsonb_object_keys(v_new) as key;
+    select array_agg(key order by key) into v_changed from jsonb_object_keys(v_new) as t(key);
   elsif TG_OP = 'DELETE' then
-    select array_agg(key order by key) into v_changed from jsonb_object_keys(v_old) as key;
+    select array_agg(key order by key) into v_changed from jsonb_object_keys(v_old) as t(key);
   else
-    for v_key in select key from jsonb_object_keys(v_new) as key loop
+    for v_key in select t.key from jsonb_object_keys(v_new) as t(key) loop
       if v_new->v_key is distinct from v_old->v_key then
         v_changed := array_append(v_changed,v_key);
       end if;
