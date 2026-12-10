@@ -28,7 +28,7 @@ jobs:
           import tempfile
 
           failed = False
-          for page in sorted(Path("MedBeri").glob("*.html")):
+          for page in sorted(Path("MedBeri").rglob("*.html")):
               source = page.read_text(encoding="utf-8")
               scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", source, re.I | re.S)
               for index, script in enumerate(scripts, 1):
