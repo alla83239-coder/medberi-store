@@ -1,0 +1,50 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const cargo = fs.readFileSync(path.join(root, 'MedBeri/desktop/src-tauri/Cargo.toml'), 'utf8');
+const rust = fs.readFileSync(path.join(root, 'MedBeri/desktop/src-tauri/src/main.rs'), 'utf8');
+const config = JSON.parse(fs.readFileSync(path.join(root, 'MedBeri/desktop/src-tauri/tauri.conf.json'), 'utf8'));
+const demo = fs.readFileSync(path.join(root, 'MedBeri/warehouse-prototype/demo.html'), 'utf8');
+
+test('Windows desktop starts in the standalone local workspace', () => {
+  assert.equal(config.app.windows[0].url, 'demo.html');
+  assert.equal(config.app.withGlobalTauri, true);
+  assert.ok(demo.includes('const isDesktop=!!(window.__TAURI__'));
+  assert.ok(demo.includes('tauriInvoke("vault_read")'));
+  assert.ok(demo.includes('tauriInvoke("vault_write",{payload:snapshot})'));
+  assert.ok(demo.includes('if(!isDesktop&&!db.demoHrSeeded)'));
+});
+
+test('local database is encrypted before it is written to SQLite', () => {
+  assert.ok(cargo.includes('aes-gcm'));
+  assert.ok(cargo.includes('argon2'));
+  assert.ok(cargo.includes('rusqlite'));
+  assert.ok(rust.includes('Algorithm::Argon2id'));
+  assert.ok(rust.includes('Aes256Gcm'));
+  assert.ok(rust.includes('PRAGMA secure_delete=ON'));
+  assert.ok(rust.includes('CREATE TABLE IF NOT EXISTS vault_data'));
+  assert.ok(rust.includes('encrypt(&key, payload.as_bytes(), DATA_AAD)'));
+  assert.ok(rust.includes('ciphertext BLOB NOT NULL'));
+  assert.ok(rust.includes('vault_lock'));
+  assert.ok(rust.includes('key.zeroize()'));
+});
+
+test('local vault requires its own password and supports encrypted backups', () => {
+  assert.ok(rust.includes('password.chars().count() < 12'));
+  assert.ok(demo.includes('vault_initialize'));
+  assert.ok(demo.includes('vault_unlock'));
+  assert.ok(demo.includes('vault_backup'));
+  assert.ok(demo.includes('medberi-local-vault-'));
+  assert.ok(demo.includes('Пароль локальной базы'));
+  assert.ok(demo.includes('Резервная копия сохранена'));
+});
+
+test('browser demo remains separate from the desktop vault', () => {
+  assert.ok(demo.includes('DEMO_LOGIN="demo"'));
+  assert.ok(demo.includes('DEMO_PASSWORD="MedberiDemo2026!"'));
+  assert.ok(demo.includes('localStorage.setItem("mb-warehouse-prototype-v2"'));
+  assert.ok(demo.includes('sessionStorage.setItem("mb-demo-auth-v1","ok")'));
+});
