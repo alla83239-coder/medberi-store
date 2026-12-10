@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '..');
 const schema = fs.readFileSync(path.join(root, 'MedBeri/supabase-hr.sql'), 'utf8');
 const storage = fs.readFileSync(path.join(root, 'MedBeri/supabase-hr-storage.sql'), 'utf8');
 const page = fs.readFileSync(path.join(root, 'MedBeri/warehouse-prototype/hr.html'), 'utf8');
+const warehousePage = fs.readFileSync(path.join(root, 'MedBeri/warehouse-prototype/index.html'), 'utf8');
 
 test('HR identity data is separated and RLS protected', () => {
   for (const table of ['hr_employee_private', 'hr_employee_documents', 'hr_family_members']) {
@@ -38,4 +39,15 @@ test('employee document storage is private and access-controlled', () => {
   assert.ok(storage.includes('hr_employee_documents d'));
   assert.ok(page.includes('name="file"'));
   assert.ok(page.includes('createSignedUrl(d.data.storage_object_key,60)'));
+});
+
+test('warehouse and HR share one Supabase sign-in session', () => {
+  assert.ok(warehousePage.includes('Единый вход МёдБери'));
+  assert.ok(warehousePage.includes("sb.auth.getSession()"));
+  assert.ok(warehousePage.includes("href=\"./hr.html\""));
+  assert.ok(page.includes('Единый вход МёдБери'));
+  assert.ok(page.includes("sb.auth.getSession()"));
+  assert.ok(page.includes('href=\"./index.html\"'));
+  assert.ok(!warehousePage.includes("await sb.auth.signOut();setStatus('Нет доступа')"));
+  assert.ok(!page.includes("await sb.auth.signOut();status('Нет доступа')"));
 });
