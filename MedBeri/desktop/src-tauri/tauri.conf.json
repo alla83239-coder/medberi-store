@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "ru.medberi.business",
   "build": {
-    "frontendDist": "../../warehouse-prototype"
+    "frontendDist": "../frontend-dist"
   },
   "app": {
     "windows": [
