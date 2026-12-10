@@ -30,7 +30,7 @@ body[data-role="viewer"] #view button:not([data-page]){display:none!important}bo
 </div>
 <div class="shell" id="demo-app" hidden><aside class="side"><div class="brand"><div class="flower">✿</div><b>МёдБери</b><small>УПРАВЛЕНИЕ БИЗНЕСОМ</small></div><div class="module-switch"><button class="module-tab active" data-module="warehouse" onclick="switchModule('warehouse')">▣ Склад</button><button class="module-tab" data-module="hr" onclick="switchModule('hr')">♙ Кадры</button></div><nav class="nav" id="nav"><div class="nav-group" data-nav-module="warehouse">
 <button class="active" data-page="overview">⌂　Обзор</button><button data-page="items">◇　Номенклатура</button><button data-page="stock">▱　Остатки</button><button data-page="receipts">▣　Поступления</button><button data-page="expense">↘　Списание</button><button data-page="inventory">▦　Инвентаризация</button><button data-page="suppliers">♙　Поставщики</button><button data-page="reorder">🛒　Дозаказ</button><button data-page="moves">⇄　Движение</button><button data-page="documents">▤　Документы</button><button data-page="orders">▤　Заказы</button><button data-page="reports">▥　Отчёты</button><button data-page="settings">⚙　Настройки</button></div><div class="nav-group" data-nav-module="hr" hidden><div class="nav-caption">КАДРОВЫЙ МОДУЛЬ</div><button data-page="hr">♙　Сотрудники</button><button data-page="timesheet">▦　Графики и табель</button><button data-page="absences">☷　Отпуска и больничные</button><button data-page="hrEvents">★　Премии и взыскания</button><button data-page="payroll">₽　Начисления и зарплата</button><button data-page="hrDocuments">▤　Кадровые документы</button><button data-page="help">❔　Инструкция</button></div></nav><div class="side-note">ПРОТОТИП · ДЕМО-РЕЖИМ<br>Изменения сохраняются в локальном хранилище браузера.</div></aside>
-<main class="main"><header class="top"><div><div class="kicker">МёдБери · управление бизнесом</div><h1 id="page-title">Обзор склада</h1></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="mini" for="demo-role">Роль:</label><select id="demo-role" aria-label="Демонстрационная роль" style="border:1px solid var(--line);border-radius:20px;padding:8px;background:#fff"><option value="owner">Владелец</option><option value="manager">Менеджер</option><option value="viewer">Только просмотр</option></select><div class="sync" id="demo-role-label">ДЕМО · Владелец</div><button class="btn secondary" id="vault-backup" type="button" hidden>Сохранить резервную копию</button><button class="btn secondary" id="demo-logout" type="button">Выйти</button></div></header><div id="view"></div><div class="footer">Демонстрационная версия. Не использовать для фактического бухгалтерского или складского учёта.</div></main></div><div id="modal-root"></div>
+<main class="main"><header class="top"><div><div class="kicker">МёдБери · управление бизнесом</div><h1 id="page-title">Обзор склада</h1></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="mini" for="demo-role">Роль:</label><select id="demo-role" aria-label="Демонстрационная роль" style="border:1px solid var(--line);border-radius:20px;padding:8px;background:#fff"><option value="owner">Владелец</option><option value="manager">Менеджер</option><option value="viewer">Только просмотр</option></select><div class="sync" id="demo-role-label">ДЕМО · Владелец</div><button class="btn secondary" id="vault-backup" type="button" hidden>Сохранить резервную копию</button><button class="btn secondary" id="vault-restore" type="button" hidden>Восстановить копию</button><button class="btn secondary" id="demo-logout" type="button">Выйти</button></div></header><div id="view"></div><div class="footer">Демонстрационная версия. Не использовать для фактического бухгалтерского или складского учёта.</div></main></div><div id="modal-root"></div>
 <script src="./vendor/xlsx.full.min.js"></script><script>if(!window.XLSX){document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>')}</script>
 <script>
 const seed=[
@@ -306,6 +306,7 @@ async function configureDesktopVault(){
  const roleSelect=document.getElementById("demo-role");
  const roleLabel=document.querySelector('label[for="demo-role"]');
  const backupButton=document.getElementById("vault-backup");
+ const restoreButton=document.getElementById("vault-restore");
  const logoutButton=document.getElementById("demo-logout");
  brand.textContent="ЛОКАЛЬНЫЙ ЗАШИФРОВАННЫЙ РЕЖИМ";
  heading.textContent="Локальная база МёдБери";
@@ -316,6 +317,7 @@ async function configureDesktopVault(){
  if(statusLabel)statusLabel.textContent="ЛОКАЛЬНАЯ БАЗА";
  logoutButton.textContent="Заблокировать";
  backupButton.hidden=false;
+ restoreButton.hidden=false;
  form.innerHTML='<label class="field">Пароль локальной базы<input name="password" type="password" required minlength="12" autocomplete="current-password" placeholder="Не менее 12 символов"></label><label class="field" id="vault-confirm-row" hidden>Повторите пароль<input name="confirmPassword" type="password" autocomplete="new-password" placeholder="Повторите пароль"></label><div class="demo-login-error" id="demo-login-error" aria-live="polite"></div><button class="btn" type="submit" id="vault-submit">Разблокировать базу</button>';
  const confirmRow=document.getElementById("vault-confirm-row");
  const passwordInput=form.elements.password;
@@ -372,6 +374,42 @@ async function configureDesktopVault(){
   }
  };
 }
+function restoreLocalBackup(){
+ if(!isDesktop||!localVaultUnlocked)return;
+ modal('<div class="modal-top"><h2>Восстановить локальную базу</h2><button class="x" onclick="closeModal()">×</button></div><form id="vault-restore-form" class="formgrid"><label class="field wide">Зашифрованная резервная копия<input name="backup" type="file" accept=".sqlite3,.db,application/octet-stream" required></label><label class="field wide">Пароль этой резервной копии<input name="password" type="password" autocomplete="current-password" required></label><div class="wide notice">Восстановление заменит текущую локальную базу содержимым выбранной копии. Сначала сохраните отдельную резервную копию текущих данных.</div><div class="wide actions"><button class="btn" type="submit">Проверить пароль и восстановить</button></div></form>');
+ document.getElementById("vault-restore-form").onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.target;
+  const file=form.elements.backup.files[0];
+  const password=form.elements.password.value;
+  if(!file)return;
+  if(file.size>32*1024*1024)return alert("Файл резервной копии больше 32 МБ.");
+  if(!confirm("Текущая локальная база будет заменена. Продолжить?"))return;
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  try{
+   await localSaveChain;
+   const data=new Uint8Array(await file.arrayBuffer());
+   let binary="";
+   for(let offset=0;offset<data.length;offset+=0x8000){
+    binary+=String.fromCharCode(...data.subarray(offset,Math.min(offset+0x8000,data.length)));
+   }
+   await tauriInvoke("vault_restore",{backupBase64:btoa(binary),password});
+   const saved=await tauriInvoke("vault_read");
+   db=normalizeLocalDb(saved?JSON.parse(saved):null);
+   localVaultUnlocked=true;
+   localSaveErrorShown=false;
+   render();
+   closeModal();
+   alert("Локальная база восстановлена из резервной копии.");
+  }catch(error){
+   alert("Не удалось восстановить резервную копию: "+String(error));
+   button.disabled=false;
+  }finally{
+   form.elements.password.value="";
+  }
+ };
+}
 async function createLocalBackup(){
  if(!isDesktop||!localVaultUnlocked)return;
  const backup=await tauriInvoke("vault_backup");
@@ -387,6 +425,7 @@ async function createLocalBackup(){
  setTimeout(()=>URL.revokeObjectURL(url),2000);
  alert("Резервная копия сохранена. Файл зашифрован, для восстановления потребуется пароль локальной базы.");
 }
+document.getElementById("vault-restore").addEventListener("click",restoreLocalBackup);
 document.getElementById("vault-backup").addEventListener("click",async()=>{
  try{await localSaveChain;await createLocalBackup()}
  catch(error){alert("Не удалось создать резервную копию: "+String(error))}
