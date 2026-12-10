@@ -12,31 +12,31 @@ create table if not exists public.hr_users (
 );
 
 create or replace function public.hr_can_access()
-returns boolean language sql stable security definer
-set search_path = public, pg_temp
+returns boolean language sql stable
+set search_path = pg_catalog, public, pg_temp
 as $$
   select exists(select 1 from public.hr_users u where u.user_id=auth.uid() and u.active);
 $$;
 
 create or replace function public.hr_can_manage()
-returns boolean language sql stable security definer
-set search_path = public, pg_temp
+returns boolean language sql stable
+set search_path = pg_catalog, public, pg_temp
 as $$
   select exists(select 1 from public.hr_users u where u.user_id=auth.uid()
     and u.active and u.role in ('owner','hr_admin','hr_manager'));
 $$;
 
 create or replace function public.hr_can_view_sensitive()
-returns boolean language sql stable security definer
-set search_path = public, pg_temp
+returns boolean language sql stable
+set search_path = pg_catalog, public, pg_temp
 as $$
   select exists(select 1 from public.hr_users u where u.user_id=auth.uid()
     and u.active and u.role in ('owner','hr_admin'));
 $$;
 
 create or replace function public.hr_can_payroll()
-returns boolean language sql stable security definer
-set search_path = public, pg_temp
+returns boolean language sql stable
+set search_path = pg_catalog, public, pg_temp
 as $$
   select exists(select 1 from public.hr_users u where u.user_id=auth.uid()
     and u.active and u.role in ('owner','hr_admin','payroll'));
@@ -238,11 +238,15 @@ grant select,insert,update,delete on public.hr_employee_private,
   public.hr_employee_documents,public.hr_family_members to authenticated;
 grant select on public.hr_audit_log to authenticated;
 revoke insert,update,delete on public.hr_audit_log from authenticated;
+revoke all on function public.hr_reject_audit_mutation() from public, anon, authenticated;
+revoke all on function public.hr_write_change_audit() from public, anon, authenticated;
 revoke all on sequence public.hr_audit_log_id_seq from authenticated;
 
 -- Append-only audit log.
 create or replace function public.hr_reject_audit_mutation()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql
+set search_path = pg_catalog, public, pg_temp
+as $
 begin
   raise exception 'HR audit log is immutable';
 end;
