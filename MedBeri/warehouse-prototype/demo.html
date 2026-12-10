@@ -23,7 +23,8 @@ const seed=[
 {id:8,name:"Чай травяной",sku:"ЧАЙ-ТР",cat:"Товары",unit:"уп",stock:42,min:15,cost:92,last:95,supplier:"Травы",lead:3}
 ];
 const blank=()=>({items:structuredClone(seed),receipts:[],moves:[],orders:[],expenses:[],inventories:[],suppliers:[],nextReceipt:1});
-let db;try{db=JSON.parse(localStorage.getItem("mb-warehouse-prototype-v2"))||blank()}catch{db=blank()}\ndb.employees??=[];db.timesheets??=[];db.payrolls??=[];db.payments??=[];db.nextEmployee??=1;
+let db;try{db=JSON.parse(localStorage.getItem("mb-warehouse-prototype-v2"))||blank()}catch{db=blank()}
+db.employees??=[];db.timesheets??=[];db.payrolls??=[];db.payments??=[];db.nextEmployee??=1;
 let page="overview",receiptLines=[],editingReceiptId=null;
 let demoRole=new URLSearchParams(location.search).get("role");if(!["owner","manager","viewer"].includes(demoRole))demoRole="owner";
 document.body.dataset.role=demoRole;
