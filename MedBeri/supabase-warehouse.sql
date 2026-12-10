@@ -296,7 +296,6 @@ begin
   return v_id;
 end;
 $;
-
 create or replace function public.warehouse_adjust_stock(
   p_item_id uuid, p_new_stock numeric, p_reason text,
   p_new_avg_cost numeric default null
@@ -332,7 +331,6 @@ begin
     'reason',trim(p_reason)));
 end;
 $;
-
 create or replace function public.warehouse_post_receipt(
   p_document_no text,
   p_supplier_name text,
@@ -443,7 +441,6 @@ begin
   return v_receipt_id;
 end;
 $;
-
 revoke all on function public.warehouse_create_item(text,text,text,text,numeric,numeric,uuid,integer) from public;
 revoke all on function public.warehouse_adjust_stock(uuid,numeric,text,numeric) from public;
 revoke all on function public.warehouse_post_receipt(text,text,date,text,numeric,jsonb) from public;
