@@ -83,6 +83,15 @@ test('daily timesheets preserve earlier monthly totals and calculate daily work 
   assert.ok(demo.includes('function exportTimesheetXlsx(month)'));
 });
 
+test('employee weekly schedules prefill timesheet workdays', () => {
+  for (const field of ['workdays', 'dailyHours', 'shiftStart', 'shiftEnd']) {
+    assert.ok(demo.includes('name="' + field + '"') || demo.includes('name="' + field + '":'), 'missing schedule field ' + field);
+  }
+  assert.ok(demo.includes('const scheduledDays=Array.isArray(e.workdays)?e.workdays:[1,2,3,4,5]'));
+  assert.ok(demo.includes('const isScheduledWorkday=scheduledDays.includes(weekdayNumber)'));
+  assert.ok(demo.includes('(isScheduledWorkday?"unmarked":"weekend")'));
+});
+
 test('confirmed absences are suggested in the daily timesheet', () => {
   assert.ok(demo.includes('const linkedAbsence=saved.status?null:db.absences.find'));
   assert.ok(demo.includes('a.status==="Подтверждено"'));
