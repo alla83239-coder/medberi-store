@@ -20,7 +20,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $$$
+as $
   select exists (
     select 1 from public.warehouse_users wu
     where wu.user_id = auth.uid() and wu.active = true
@@ -33,7 +33,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $$$
+as $
   select exists (
     select 1 from public.warehouse_users wu
     where wu.user_id = auth.uid()
@@ -206,7 +206,7 @@ create table if not exists public.warehouse_audit_log (
 -- компенсирующими движениями, а не изменением истории.
 create or replace function public.warehouse_reject_movement_mutation()
 returns trigger language plpgsql
-as $$$
+as $
 begin
   raise exception 'Warehouse stock movements are immutable; create a correcting movement instead';
 end;
