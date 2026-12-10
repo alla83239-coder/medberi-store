@@ -544,7 +544,7 @@ function restoreLocalBackup(){
   const file=form.elements.backup.files[0];
   const password=form.elements.password.value;
   if(!file)return;
-  if(file.size>32*1024*1024)return alert("Файл резервной копии больше 32 МБ.");
+  if(file.size>128*1024*1024)return alert("Файл резервной копии больше 128 МБ.");
   if(!confirm("Текущая локальная база будет заменена. Продолжить?"))return;
   const button=form.querySelector('button[type="submit"]');
   button.disabled=true;
