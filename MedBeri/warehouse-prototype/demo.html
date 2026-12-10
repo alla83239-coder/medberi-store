@@ -335,7 +335,7 @@ async function configureDesktopVault(){
   document.getElementById("vault-submit").disabled=true;
   return;
  }
- form.addEventListener("submit",async event=>{
+ form.onsubmit=async event=>{
   event.preventDefault();
   const values=Object.fromEntries(new FormData(form));
   const password=String(values.password||"");
@@ -370,7 +370,7 @@ async function configureDesktopVault(){
    passwordInput.value="";
    if(form.elements.confirmPassword)form.elements.confirmPassword.value="";
   }
- });
+ };
 }
 async function createLocalBackup(){
  if(!isDesktop||!localVaultUnlocked)return;
