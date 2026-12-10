@@ -26,6 +26,8 @@ test('local database is encrypted before it is written to SQLite', () => {
   assert.ok(rust.includes('Aes256Gcm'));
   assert.ok(rust.includes('PRAGMA secure_delete=ON'));
   assert.ok(rust.includes('CREATE TABLE IF NOT EXISTS vault_data'));
+  assert.ok(rust.includes('const MAX_PAYLOAD_BYTES: usize = 128 * 1024 * 1024;'));
+  assert.ok(demo.includes('file.size>128*1024*1024'));
   assert.ok(rust.includes('encrypt(&key, payload.as_bytes(), DATA_AAD)'));
   assert.ok(rust.includes('ciphertext BLOB NOT NULL'));
   assert.ok(rust.includes('vault_lock'));
