@@ -20,7 +20,7 @@ use zeroize::Zeroize;
 const KEY_BYTES: usize = 32;
 const SALT_BYTES: usize = 16;
 const NONCE_BYTES: usize = 12;
-const MAX_PAYLOAD_BYTES: usize = 32 * 1024 * 1024;
+const MAX_PAYLOAD_BYTES: usize = 128 * 1024 * 1024;
 const VERIFIER_AAD: &[u8] = b"medberi-local-vault-verifier-v1";
 const DATA_AAD: &[u8] = b"medberi-local-vault-data-v1";
 const VERIFIER_TEXT: &[u8] = b"MEDBERI_LOCAL_VAULT_PASSWORD_CHECK_V1";
