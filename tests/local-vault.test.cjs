@@ -34,6 +34,16 @@ test('local database is encrypted before it is written to SQLite', () => {
   assert.ok(rust.includes('key.zeroize()'));
 });
 
+test('employee profiles include HR identity data and encrypted desktop attachments', () => {
+  for (const field of ['personnelNo', 'birthDate', 'citizenship', 'birthPlace', 'maritalStatus', 'snils', 'inn', 'passportSeries', 'passportNumber', 'passportIssuedBy', 'passportIssueDate', 'passportDivisionCode', 'registrationAddress', 'residenceAddress', 'employmentType', 'hireDate', 'dismissalDate', 'emergencyContactPhone']) {
+    assert.ok(demo.includes('name="' + field + '"'), 'missing employee field: ' + field);
+  }
+  assert.ok(demo.includes('file.size>5*1024*1024'));
+  assert.ok(demo.includes('20*1024*1024'));
+  assert.ok(demo.includes('downloadEmployeeDocument'));
+  assert.ok(demo.includes('removeEmployeeDocument'));
+});
+
 test('local vault requires its own password and supports encrypted backups', () => {
   assert.ok(rust.includes('password.chars().count() < 12'));
   assert.ok(demo.includes('vault_initialize'));
