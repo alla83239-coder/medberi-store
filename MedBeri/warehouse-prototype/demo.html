@@ -30,7 +30,7 @@ body[data-role="viewer"] #view button:not([data-page]){display:none!important}bo
 </div>
 <div class="shell" id="demo-app" hidden><aside class="side"><div class="brand"><div class="flower">✿</div><b>МёдБери</b><small>УПРАВЛЕНИЕ БИЗНЕСОМ</small></div><div class="module-switch"><button class="module-tab active" data-module="warehouse" onclick="switchModule('warehouse')">▣ Склад</button><button class="module-tab" data-module="hr" onclick="switchModule('hr')">♙ Кадры</button></div><nav class="nav" id="nav"><div class="nav-group" data-nav-module="warehouse">
 <button class="active" data-page="overview">⌂　Обзор</button><button data-page="items">◇　Номенклатура</button><button data-page="stock">▱　Остатки</button><button data-page="receipts">▣　Поступления</button><button data-page="expense">↘　Списание</button><button data-page="inventory">▦　Инвентаризация</button><button data-page="suppliers">♙　Поставщики</button><button data-page="reorder">🛒　Дозаказ</button><button data-page="moves">⇄　Движение</button><button data-page="documents">▤　Документы</button><button data-page="orders">▤　Заказы</button><button data-page="reports">▥　Отчёты</button><button data-page="settings">⚙　Настройки</button></div><div class="nav-group" data-nav-module="hr" hidden><div class="nav-caption">КАДРОВЫЙ МОДУЛЬ</div><button data-page="hr">♙　Сотрудники</button><button data-page="timesheet">▦　Графики и табель</button><button data-page="absences">☷　Отпуска и больничные</button><button data-page="hrEvents">★　Премии и взыскания</button><button data-page="payroll">₽　Начисления и зарплата</button><button data-page="hrDocuments">▤　Кадровые документы</button><button data-page="help">❔　Инструкция</button></div></nav><div class="side-note">ПРОТОТИП · ДЕМО-РЕЖИМ<br>Изменения сохраняются в локальном хранилище браузера.</div></aside>
-<main class="main"><header class="top"><div><div class="kicker">МёдБери · управление бизнесом</div><h1 id="page-title">Обзор склада</h1></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="mini" for="demo-role">Роль:</label><select id="demo-role" aria-label="Демонстрационная роль" style="border:1px solid var(--line);border-radius:20px;padding:8px;background:#fff"><option value="owner">Владелец</option><option value="manager">Менеджер</option><option value="viewer">Только просмотр</option></select><div class="sync" id="demo-role-label">ДЕМО · Владелец</div><button class="btn secondary" id="demo-logout" type="button">Выйти</button></div></header><div id="view"></div><div class="footer">Демонстрационная версия. Не использовать для фактического бухгалтерского или складского учёта.</div></main></div><div id="modal-root"></div>
+<main class="main"><header class="top"><div><div class="kicker">МёдБери · управление бизнесом</div><h1 id="page-title">Обзор склада</h1></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="mini" for="demo-role">Роль:</label><select id="demo-role" aria-label="Демонстрационная роль" style="border:1px solid var(--line);border-radius:20px;padding:8px;background:#fff"><option value="owner">Владелец</option><option value="manager">Менеджер</option><option value="viewer">Только просмотр</option></select><div class="sync" id="demo-role-label">ДЕМО · Владелец</div><button class="btn secondary" id="vault-backup" type="button" hidden>Сохранить резервную копию</button><button class="btn secondary" id="demo-logout" type="button">Выйти</button></div></header><div id="view"></div><div class="footer">Демонстрационная версия. Не использовать для фактического бухгалтерского или складского учёта.</div></main></div><div id="modal-root"></div>
 <script src="./vendor/xlsx.full.min.js"></script><script>if(!window.XLSX){document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>')}</script>
 <script>
 const seed=[
@@ -44,15 +44,31 @@ const seed=[
 {id:8,name:"Чай травяной",sku:"ЧАЙ-ТР",cat:"Товары",unit:"уп",stock:42,min:15,cost:92,last:95,supplier:"Травы",lead:3}
 ];
 const blank=()=>({items:structuredClone(seed),receipts:[],moves:[],orders:[],expenses:[],inventories:[],suppliers:[],nextReceipt:1});
-let db;try{db=JSON.parse(localStorage.getItem("mb-warehouse-prototype-v2"))||blank()}catch{db=blank()}
+const blankLocal=()=>({items:[],receipts:[],moves:[],orders:[],expenses:[],inventories:[],suppliers:[],nextReceipt:1,employees:[],timesheets:[],payrolls:[],payments:[],absences:[],hrEvents:[],hrDocuments:[],nextEmployee:1});
+const isDesktop=!!(window.__TAURI__&&window.__TAURI__.core&&window.__TAURI__.core.invoke);
+const tauriInvoke=isDesktop?window.__TAURI__.core.invoke:null;
+let localVaultUnlocked=false,localSaveChain=Promise.resolve(),localSaveErrorShown=false;
+let db;try{db=isDesktop?blankLocal():(JSON.parse(localStorage.getItem("mb-warehouse-prototype-v2"))||blank())}catch{db=isDesktop?blankLocal():blank()}
 db.employees??=[];db.timesheets??=[];db.payrolls??=[];db.payments??=[];db.absences??=[];db.hrEvents??=[];db.hrDocuments??=[];db.nextEmployee??=1;
 let page="overview",activeModule="warehouse",receiptLines=[],editingReceiptId=null;
 let demoRole=new URLSearchParams(location.search).get("role");if(!["owner","manager","viewer"].includes(demoRole))demoRole="owner";
 document.body.dataset.role=demoRole;
 const roleNames={owner:"Владелец",manager:"Менеджер",viewer:"Только просмотр"};
 function setDemoRole(role){if(!roleNames[role])return;demoRole=role;document.body.dataset.role=role;document.getElementById("demo-role").value=role;document.getElementById("demo-role-label").textContent="ДЕМО · "+roleNames[role];document.querySelector(".side-note").innerHTML="ДЕМО · "+roleNames[role]+"<br>Изменения только в локальной учебной базе. Рабочие данные недоступны.";}
-const save=()=>{try{localStorage.setItem("mb-warehouse-prototype-v2",JSON.stringify(db));return true}catch(err){console.error("Warehouse save failed",err);alert("Не удалось сохранить данные в браузере. Освободите место или скачайте резервную копию. Не закрывайте страницу, пока не сохраните данные.");return false}};
-if(!db.demoHrSeeded){
+const save=()=>{
+ if(isDesktop){
+  if(!localVaultUnlocked)return false;
+  const snapshot=JSON.stringify(db);
+  localSaveChain=localSaveChain.then(()=>tauriInvoke("vault_write",{payload:snapshot})).catch(err=>{
+   console.error("Local encrypted database save failed",err);
+   document.getElementById("demo-role-label").textContent="ОШИБКА СОХРАНЕНИЯ";
+   if(!localSaveErrorShown){localSaveErrorShown=true;alert("Не удалось сохранить зашифрованную локальную базу. Не закрывайте приложение до устранения ошибки. "+String(err));}
+  });
+  return true;
+ }
+ try{localStorage.setItem("mb-warehouse-prototype-v2",JSON.stringify(db));return true}catch(err){console.error("Warehouse save failed",err);alert("Не удалось сохранить данные в браузере. Освободите место или скачайте резервную копию. Не закрывайте страницу, пока не сохраните данные.");return false}
+};
+if(!isDesktop&&!db.demoHrSeeded){
  if(!db.employees.length){
   db.employees=[
    {id:1,name:"Александра Демонстрационная",position:"Менеджер по продажам",department:"Продажи",phone:"",email:"demo-sales@example.test",payType:"salary",rate:65000,active:true},
@@ -271,8 +287,147 @@ document.getElementById("demo-role").value=demoRole;document.getElementById("dem
 const DEMO_LOGIN="demo", DEMO_PASSWORD="MedberiDemo2026!";
 const loginScreen=document.getElementById("demo-login-screen"), demoApp=document.getElementById("demo-app");
 function unlockDemo(){loginScreen.hidden=true;demoApp.hidden=false;render()}
-document.getElementById("demo-login-form").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.username.trim().toLowerCase()!==DEMO_LOGIN||f.password!==DEMO_PASSWORD){document.getElementById("demo-login-error").textContent="Неверный логин или пароль.";return}try{sessionStorage.setItem("mb-demo-auth-v1","ok")}catch{}document.getElementById("demo-login-error").textContent="";unlockDemo()});
-document.getElementById("demo-logout").addEventListener("click",()=>{try{sessionStorage.removeItem("mb-demo-auth-v1")}catch{}demoApp.hidden=true;loginScreen.hidden=false;document.querySelector('#demo-login-form [name="password"]').value=""});
-let demoAuthenticated=false;try{demoAuthenticated=sessionStorage.getItem("mb-demo-auth-v1")==="ok"}catch{}
-if(demoAuthenticated)unlockDemo();
+function normalizeLocalDb(value){
+ const base=blankLocal(), source=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+ const normalized={...base,...source};
+ for(const key of ["items","receipts","moves","orders","expenses","inventories","suppliers","employees","timesheets","payrolls","payments","absences","hrEvents","hrDocuments"]){
+  if(!Array.isArray(normalized[key]))normalized[key]=base[key];
+ }
+ return normalized;
+}
+async function configureDesktopVault(){
+ const card=document.querySelector(".demo-login-card");
+ const heading=card.querySelector("h1"), intro=card.querySelector("p");
+ const brand=card.querySelector(".demo-login-brand small");
+ const form=document.getElementById("demo-login-form");
+ const credentials=card.querySelector(".demo-credentials");
+ const submitError=document.getElementById("demo-login-error");
+ const statusLabel=document.getElementById("demo-role-label");
+ const roleSelect=document.getElementById("demo-role");
+ const roleLabel=document.querySelector('label[for="demo-role"]');
+ const backupButton=document.getElementById("vault-backup");
+ const logoutButton=document.getElementById("demo-logout");
+ brand.textContent="ЛОКАЛЬНЫЙ ЗАШИФРОВАННЫЙ РЕЖИМ";
+ heading.textContent="Локальная база МёдБери";
+ intro.textContent="Рабочие данные остаются на этом компьютере. Для защиты базы задайте отдельный пароль. Он не отправляется в облако и не может быть восстановлен разработчиком.";
+ if(credentials)credentials.hidden=true;
+ if(roleSelect)roleSelect.hidden=true;
+ if(roleLabel)roleLabel.hidden=true;
+ if(statusLabel)statusLabel.textContent="ЛОКАЛЬНАЯ БАЗА";
+ logoutButton.textContent="Заблокировать";
+ backupButton.hidden=false;
+ form.innerHTML='<label class="field">Пароль локальной базы<input name="password" type="password" required minlength="12" autocomplete="current-password" placeholder="Не менее 12 символов"></label><label class="field" id="vault-confirm-row" hidden>Повторите пароль<input name="confirmPassword" type="password" autocomplete="new-password" placeholder="Повторите пароль"></label><div class="demo-login-error" id="demo-login-error" aria-live="polite"></div><button class="btn" type="submit" id="vault-submit">Разблокировать базу</button>';
+ const confirmRow=document.getElementById("vault-confirm-row");
+ const passwordInput=form.elements.password;
+ let initialized=false;
+ try{
+  const state=await tauriInvoke("vault_status");
+  initialized=!!state.initialized;
+  heading.textContent=initialized?"Вход в локальную базу":"Создание локальной базы";
+  intro.textContent=initialized
+   ?"Введите пароль локальной базы. После разблокировки данные будут доступны без подключения к интернету."
+   :"Создайте пароль длиной не менее 12 символов. Без него открыть базу или восстановить данные будет невозможно.";
+  confirmRow.hidden=initialized;
+  passwordInput.autocomplete=initialized?"current-password":"new-password";
+  document.getElementById("vault-submit").textContent=initialized?"Разблокировать базу":"Создать защищённую базу";
+ }catch(error){
+  submitError.textContent="Не удалось открыть локальное хранилище: "+String(error);
+  document.getElementById("vault-submit").disabled=true;
+  return;
+ }
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const values=Object.fromEntries(new FormData(form));
+  const password=String(values.password||"");
+  submitError.textContent="";
+  const button=document.getElementById("vault-submit");
+  button.disabled=true;
+  try{
+   if(!initialized){
+    if([...password].length<12)throw new Error("Пароль должен содержать не менее 12 символов.");
+    if(password!==String(values.confirmPassword||""))throw new Error("Пароли не совпадают.");
+    await tauriInvoke("vault_initialize",{password});
+   }else{
+    await tauriInvoke("vault_unlock",{password});
+   }
+   const saved=await tauriInvoke("vault_read");
+   db=normalizeLocalDb(saved?JSON.parse(saved):null);
+   localVaultUnlocked=true;
+   localSaveErrorShown=false;
+   demoRole="owner";
+   document.body.dataset.role="owner";
+   roleSelect.value="owner";
+   roleSelect.disabled=true;
+   document.getElementById("demo-role-label").textContent="ЛОКАЛЬНАЯ БАЗА · ЗАШИФРОВАНО";
+   document.querySelector(".side-note").innerHTML="ЛОКАЛЬНЫЙ РЕЖИМ<br>Данные хранятся в зашифрованной базе на этом компьютере.";
+   if(!saved||saved==="null")save();
+   backupButton.hidden=false;
+   unlockDemo();
+  }catch(error){
+   submitError.textContent=String(error).replace(/^Error:\s*/,"");
+  }finally{
+   button.disabled=false;
+   passwordInput.value="";
+   if(form.elements.confirmPassword)form.elements.confirmPassword.value="";
+  }
+ });
+}
+async function createLocalBackup(){
+ if(!isDesktop||!localVaultUnlocked)return;
+ const backup=await tauriInvoke("vault_backup");
+ const binary=atob(backup);
+ const bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ const blob=new Blob([bytes],{type:"application/octet-stream"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="medberi-local-vault-"+new Date().toISOString().slice(0,10)+".sqlite3";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+ alert("Резервная копия сохранена. Файл зашифрован, для восстановления потребуется пароль локальной базы.");
+}
+document.getElementById("vault-backup").addEventListener("click",async()=>{
+ try{await localSaveChain;await createLocalBackup()}
+ catch(error){alert("Не удалось создать резервную копию: "+String(error))}
+});
+document.getElementById("demo-logout").addEventListener("click",async()=>{
+ if(isDesktop){
+  try{
+   await localSaveChain;
+   await tauriInvoke("vault_lock");
+   localVaultUnlocked=false;
+   demoApp.hidden=true;
+   loginScreen.hidden=false;
+   const form=document.getElementById("demo-login-form");
+   form.elements.password.value="";
+   if(form.elements.confirmPassword)form.elements.confirmPassword.value="";
+   document.getElementById("demo-login-error").textContent="";
+   configureDesktopVault();
+  }catch(error){alert("Не удалось заблокировать базу: "+String(error))}
+  return;
+ }
+ try{sessionStorage.removeItem("mb-demo-auth-v1")}catch{}
+ demoApp.hidden=true;
+ loginScreen.hidden=false;
+ document.querySelector('#demo-login-form [name="password"]').value="";
+});
+if(isDesktop){
+ configureDesktopVault();
+}else{
+ document.getElementById("demo-login-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=Object.fromEntries(new FormData(e.target));
+  if(f.username.trim().toLowerCase()!==DEMO_LOGIN||f.password!==DEMO_PASSWORD){
+   document.getElementById("demo-login-error").textContent="Неверный логин или пароль.";
+   return;
+  }
+  try{sessionStorage.setItem("mb-demo-auth-v1","ok")}catch{}
+  document.getElementById("demo-login-error").textContent="";
+  unlockDemo();
+ });
+ let demoAuthenticated=false;
+ try{demoAuthenticated=sessionStorage.getItem("mb-demo-auth-v1")==="ok"}catch{}
+ if(demoAuthenticated)unlockDemo();
+}
 </script></body></html>
