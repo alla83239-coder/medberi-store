@@ -83,6 +83,15 @@ test('daily timesheets preserve earlier monthly totals and calculate daily work 
   assert.ok(demo.includes('function exportTimesheetXlsx(month)'));
 });
 
+test('HR bonuses and allowances flow into payroll as separate components', () => {
+  assert.ok(demo.includes('const eventBonus=db.hrEvents.filter'));
+  assert.ok(demo.includes('["Премия","Доплата"].includes(x.type)'));
+  assert.ok(demo.includes('timesheetBonus,eventBonus,gross'));
+  assert.ok(demo.includes('Премии / доплаты из кадровых событий'));
+  assert.ok(demo.includes('p.eventBonus||0'));
+  assert.ok(demo.includes('НДФЛ, страховые взносы, отпускные, больничные'));
+});
+
 test('employee weekly schedules prefill timesheet workdays', () => {
   for (const field of ['workdays', 'dailyHours', 'shiftStart', 'shiftEnd']) {
     assert.ok(demo.includes('name="' + field + '"') || demo.includes('name="' + field + '":'), 'missing schedule field ' + field);
