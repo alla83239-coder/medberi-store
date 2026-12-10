@@ -13,7 +13,7 @@ test('HR identity data is separated and RLS protected', () => {
     assert.match(schema, new RegExp('alter table public\\.' + table + ' enable row level security'));
     assert.match(schema, new RegExp('create policy hr_' + (table === 'hr_employee_private' ? 'private' : table === 'hr_employee_documents' ? 'documents' : 'family') + '_read'));
   }
-  assert.match(schema, /role in \\(?'owner','hr_admin'\\)?/);
+  assert.ok(schema.includes("role in ('owner','hr_admin','hr_manager','payroll','hr_viewer')"));
 });
 
 test('HR audit is append-only for clients and excludes personal values', () => {
@@ -24,7 +24,7 @@ test('HR audit is append-only for clients and excludes personal values', () => {
 });
 
 test('employee document storage is private and access-controlled', () => {
-  assert.match(storage, /'hr-employee-documents',[\\s\\S]*?false/);
+  assert.ok(storage.includes("'hr-employee-documents',\n  'hr-employee-documents',\n  false"));
   assert.match(storage, /public\\.hr_can_view_sensitive\\(\\)/);
   assert.match(storage, /hr_employee_documents d/);
   assert.match(page, /name="file"/);
