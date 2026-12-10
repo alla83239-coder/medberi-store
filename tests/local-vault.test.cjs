@@ -108,6 +108,17 @@ test('confirmed absences are suggested in the daily timesheet', () => {
   assert.ok(demo.includes('["unmarked","Не отмечено"]'));
 });
 
+test('employee work and pay changes are appended to dated employment history', () => {
+  assert.ok(demo.includes('name="termsEffectiveFrom"'));
+  assert.ok(demo.includes('name="termsReason"'));
+  assert.ok(demo.includes('const termsHistory=Array.isArray(e.employmentHistory)'));
+  assert.ok(demo.includes('const termsChanged=!id||JSON.stringify(currentTerms)!==JSON.stringify(nextTerms)'));
+  assert.ok(demo.includes('effectiveFrom:termsEffectiveFrom'));
+  assert.ok(demo.includes('sameDateIndex>=0'));
+  assert.ok(demo.includes('e.employmentHistory=termsHistory'));
+  assert.ok(demo.includes('История условий работы и оплаты'));
+});
+
 test('employee family member details are persisted as structured records', () => {
   assert.ok(demo.includes('familyMembers'));
   assert.ok(demo.includes('name="familyText"'));
