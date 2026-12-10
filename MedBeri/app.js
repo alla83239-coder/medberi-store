@@ -39,7 +39,7 @@ var HONEY_PACK_WEIGHTS=[250,300,350,450,500,650,750,1000];
 function isHoneyProduct(p){return !!p&&String(p.cat||p.category||'').trim().toLowerCase()==='мёд';}
 function cartKey(id,weight){return String(id)+(weight?'::'+Number(weight):'');}
 function parseCartKey(key){var s=String(key),i=s.lastIndexOf('::');return i>0?{id:s.slice(0,i),weight:Number(s.slice(i+2))||0}:{id:s,weight:0};}
-function baseWeight(p){if(isHoneyProduct(p)){var raw=String(p&&p.weight||'').toLowerCase(),match=raw.match(/[0-9]+(?:[.,][0-9]+)?/),n=match?Number(match[0].replace(',','.')):0;if(!Number.isFinite(n)||n<=0)return 1000;return Math.round(raw.indexOf('кг')>=0?n*1000:n);}return 0;}
+function baseWeight(p){var raw=String(p&&p.weight||'').trim().toLowerCase(),match=raw.match(/[0-9]+(?:[.,][0-9]+)?/),n=match?Number(match[0].replace(',','.')):0;if(match&&Number.isFinite(n)&&n>0){if(/кг|kg/.test(raw))return Math.round(n*1000);if(/г|гр|gram/.test(raw))return Math.round(n);}return isHoneyProduct(p)?1000:0;}
 function hasKnownHoneyWeight(p){return isHoneyProduct(p);}
 function packPrice(p,weight){var base=baseWeight(p);if(base<=0)return Number(p&&p.price)||0;return Math.round((Number(p.price)||0)*(Number(weight)||base)/base*100)/100;}
 function cartRows(){return Object.keys(cart||{}).map(function(key){var k=parseCartKey(key),p=PRODUCTS.find(function(x){return x&&String(x.id)===k.id;});return p&&Number(cart[key])>0?{key:key,id:k.id,weight:isHoneyProduct(p)?(k.weight||baseWeight(p)):0,p:p,n:Math.min(99,Math.max(1,Number(cart[key])||1))}:null;}).filter(Boolean);}
