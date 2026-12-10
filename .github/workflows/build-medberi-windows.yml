@@ -30,6 +30,10 @@ jobs:
           targets: x86_64-pc-windows-msvc
       - name: Install dependencies
         run: npm install
+      - name: Prepare desktop assets for Tauri
+        run: node scripts/build.js
+      - name: Test encrypted local vault
+        run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build Windows installer
         run: npm run build
       - name: Upload installer
