@@ -51,3 +51,16 @@ test('warehouse and HR share one Supabase sign-in session', () => {
   assert.ok(!warehousePage.includes("await sb.auth.signOut();setStatus('Нет доступа')"));
   assert.ok(!page.includes("await sb.auth.signOut();status('Нет доступа')"));
 });
+
+test('unified demo entrance gates both warehouse and HR local prototype', () => {
+  const demo = fs.readFileSync(path.join(root, 'MedBeri/warehouse-prototype/demo.html'), 'utf8');
+  assert.ok(demo.includes('id="demo-login-screen"'));
+  assert.ok(demo.includes('id="demo-app" hidden'));
+  assert.ok(demo.includes('DEMO_LOGIN="demo"'));
+  assert.ok(demo.includes('DEMO_PASSWORD="MedberiDemo2026!"'));
+  assert.ok(demo.includes('sessionStorage.setItem("mb-demo-auth-v1","ok")'));
+  assert.ok(demo.includes('sessionStorage.removeItem("mb-demo-auth-v1")'));
+  assert.ok(demo.includes('switchModule(\'warehouse\')'));
+  assert.ok(demo.includes('switchModule(\'hr\')'));
+  assert.ok(demo.includes('localStorage.setItem("mb-warehouse-prototype-v2"'));
+});
