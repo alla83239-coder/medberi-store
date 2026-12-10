@@ -254,6 +254,9 @@ function openEmployee(id){
   f.active=f.active==="true";
   if(f.hireDate&&f.dismissalDate&&f.dismissalDate<f.hireDate)return alert("Дата увольнения не может быть раньше даты приёма.");
   if(f.personnelNo&&db.employees.some(x=>x.id!==e.id&&x.personnelNo===f.personnelNo))return alert("Такой табельный номер уже используется.");
+  const storedBytes=db.employees.reduce((sum,employee)=>sum+(employee.documents||[]).reduce((total,doc)=>total+(Number(doc.size)||0),0),0);
+  const incomingBytes=files.reduce((sum,file)=>sum+file.size,0);
+  if(storedBytes+incomingBytes>20*1024*1024)return alert("Общий объём кадровых вложений ограничен 20 МБ. Удалите старые файлы или уменьшите размер новых.");
   for(const file of files){
    if(file.size>5*1024*1024)return alert("Файл «"+file.name+"» больше 5 МБ.");
    if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(file.type))return alert("Недопустимый формат файла: "+file.name);
