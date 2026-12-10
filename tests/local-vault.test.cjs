@@ -56,6 +56,21 @@ test('local vault requires its own password and supports encrypted backups', () 
   assert.ok(demo.includes('Резервная копия сохранена'));
 });
 
+test('daily timesheets preserve earlier monthly totals and calculate daily work hours', () => {
+  assert.ok(demo.includes('function timesheet(selectedMonth)'));
+  assert.ok(demo.includes('function editTimesheet(id,selectedMonth)'));
+  assert.ok(demo.includes('status==="worked"'));
+  assert.ok(demo.includes('const legacyHours=savedDays.length?(Number(t.legacyHours)||0):(Number(t.hours)||0)'));
+  assert.ok(demo.includes('legacyHours,bonus:Number(formValues.bonus)||0'));
+  assert.ok(demo.includes('function exportTimesheetXlsx(month)'));
+});
+
+test('employee family member details are persisted as structured records', () => {
+  assert.ok(demo.includes('familyMembers'));
+  assert.ok(demo.includes('name="familyText"'));
+  assert.ok(demo.includes('dependent:/^(да|yes|true|1)$/i'));
+});
+
 test('browser demo remains separate from the desktop vault', () => {
   assert.ok(demo.includes('DEMO_LOGIN="demo"'));
   assert.ok(demo.includes('DEMO_PASSWORD="MedberiDemo2026!"'));
