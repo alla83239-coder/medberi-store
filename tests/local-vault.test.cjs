@@ -29,6 +29,8 @@ test('local database is encrypted before it is written to SQLite', () => {
   assert.ok(rust.includes('encrypt(&key, payload.as_bytes(), DATA_AAD)'));
   assert.ok(rust.includes('ciphertext BLOB NOT NULL'));
   assert.ok(rust.includes('vault_lock'));
+  assert.ok(rust.includes('fn vault_restore'));
+  assert.ok(rust.includes('Пароль не подходит к выбранной резервной копии'));
   assert.ok(rust.includes('key.zeroize()'));
 });
 
@@ -37,6 +39,8 @@ test('local vault requires its own password and supports encrypted backups', () 
   assert.ok(demo.includes('vault_initialize'));
   assert.ok(demo.includes('vault_unlock'));
   assert.ok(demo.includes('vault_backup'));
+  assert.ok(demo.includes('vault_restore'));
+  assert.ok(demo.includes('Восстановить локальную базу'));
   assert.ok(demo.includes('medberi-local-vault-'));
   assert.ok(demo.includes('Пароль локальной базы'));
   assert.ok(demo.includes('Резервная копия сохранена'));
