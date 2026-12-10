@@ -312,15 +312,47 @@ function removeEmployeeDocument(employeeId,documentId){
  openEmployee(employeeId);
 }
 
-function timesheet(){
- const month=new Date().toISOString().slice(0,7);
- document.getElementById("view").innerHTML='<div class="section-head"><h2>Учёт рабочего времени</h2><div class="actions"><button class="btn secondary" onclick="exportTimesheetXlsx('+JSON.stringify(month)+')">Скачать табель Excel</button><span class="muted mini">Месяц: '+month+'</span></div></div><div class="notice">Демо-табель: вводятся фактически отработанные часы и премия за месяц. Производственный календарь, сменные графики, отпуска и больничные будут отдельными кадровыми документами.</div>'+(db.employees.filter(e=>e.active!==false).length?'<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Тип оплаты</th><th>Часы за месяц</th><th>Премия, ₽</th><th>Комментарий</th><th></th></tr></thead><tbody>'+db.employees.filter(e=>e.active!==false).map(e=>{const t=db.timesheets.find(x=>x.employeeId===e.id&&x.month===month)||{};return '<tr><td><b>'+esc(e.name)+'</b></td><td>'+(e.payType==="hourly"?"Почасовая":"Оклад")+'</td><td>'+(t.hours??"—")+'</td><td>'+(t.bonus?money(t.bonus):"—")+'</td><td>'+esc(t.note||"")+'</td><td><button class="btn secondary" onclick="editTimesheet('+e.id+')">Внести</button></td></tr>'}).join("")+'</tbody></table></div>':'<div class="card empty">Сначала добавьте сотрудников в разделе «Сотрудники».</div>');
+
+function timesheet(selectedMonth){
+ const month=selectedMonth||new Date().toISOString().slice(0,7);
+ const staff=db.employees.filter(e=>e.active!==false);
+ document.getElementById("view").innerHTML='<div class="section-head"><h2>Учёт рабочего времени</h2><div class="actions"><label class="field">Период<input id="ts-month" type="month" value="'+esc(month)+'"></label><button class="btn secondary" onclick="exportTimesheetXlsx('+JSON.stringify(month)+')">Скачать табель Excel</button></div></div><div class="notice">Ежедневные отметки хранятся в табеле и суммируются в месячные часы. Это оперативный учёт рабочего времени, а не утверждённый производственный календарь: графики смен, праздничные нормы и юридический расчёт отсутствий требуют отдельной настройки.</div>'+(staff.length?'<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Тип оплаты</th><th>Рабочих дней</th><th>Часы за месяц</th><th>Премия, ₽</th><th>Комментарий</th><th></th></tr></thead><tbody>'+staff.map(e=>{const t=db.timesheets.find(x=>x.employeeId===e.id&&x.month===month)||{};const days=Array.isArray(t.days)?t.days:[];return '<tr><td><b>'+esc(e.name)+'</b></td><td>'+(e.payType==="hourly"?"Почасовая":"Оклад")+'</td><td>'+days.filter(d=>d.status==="worked").length+'</td><td>'+(Number(t.hours)||0)+'</td><td>'+(t.bonus?money(t.bonus):"—")+'</td><td>'+esc(t.note||"")+'</td><td><button class="btn secondary" onclick="editTimesheet('+e.id+','+JSON.stringify(month)+')">Открыть табель</button></td></tr>'}).join("")+'</tbody></table></div>':'<div class="card empty">Сначала добавьте сотрудников в разделе «Сотрудники».</div>');
+ document.getElementById("ts-month").onchange=event=>timesheet(event.target.value);
 }
-function editTimesheet(id){
+function editTimesheet(id,selectedMonth){
  if(!requireDemoWrite())return;
- const e=db.employees.find(x=>x.id===id),month=new Date().toISOString().slice(0,7),t=db.timesheets.find(x=>x.employeeId===id&&x.month===month)||{hours:0,bonus:0,note:""};
- modal('<div class="modal-top"><h2>Табель · '+esc(e.name)+'</h2><button class="x" onclick="closeModal()">×</button></div><form id="ts-form" class="formgrid"><label class="field">Месяц<input name="month" type="month" required value="'+month+'"></label><label class="field">Отработано часов<input name="hours" type="number" min="0" max="744" step=".25" required value="'+t.hours+'"></label><label class="field">Премия, ₽<input name="bonus" type="number" min="0" step=".01" value="'+t.bonus+'"></label><label class="field wide">Комментарий<input name="note" value="'+esc(t.note||"")+'"></label><div class="wide actions"><button class="btn" type="submit">Сохранить табель</button></div></form>');
- document.getElementById("ts-form").onsubmit=ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));f.hours=Number(f.hours);f.bonus=Number(f.bonus);const old=db.timesheets.find(x=>x.employeeId===id&&x.month===f.month);if(old)Object.assign(old,f);else db.timesheets.push({...f,employeeId:id});save();closeModal();timesheet()};
+ const e=db.employees.find(x=>x.id===id);
+ if(!e)return;
+ const month=selectedMonth||new Date().toISOString().slice(0,7);
+ const parts=month.split("-").map(Number),year=parts[0],monthNumber=parts[1];
+ const daysInMonth=new Date(year,monthNumber,0).getDate();
+ const t=db.timesheets.find(x=>x.employeeId===id&&x.month===month)||{hours:0,bonus:0,note:"",days:[]};
+ const savedDays=Array.isArray(t.days)?t.days:[];
+ const statuses=[["worked","Работа"],["weekend","Выходной"],["vacation","Отпуск"],["sick","Больничный"],["absence","Неявка / иное отсутствие"],["day_off","Отгул"]];
+ const rows=Array.from({length:daysInMonth},(_,index)=>{
+  const date=year+"-"+String(monthNumber).padStart(2,"0")+"-"+String(index+1).padStart(2,"0");
+  const saved=savedDays.find(d=>d.date===date)||{};
+  const dateLabel=new Date(year,monthNumber-1,index+1).toLocaleDateString("ru-RU",{weekday:"short"});
+  const options=statuses.map(([value,label])=>'<option value="'+value+'" '+((saved.status||"weekend")===value?"selected":"")+'>'+label+'</option>').join("");
+  return '<tr data-day="'+date+'"><td>'+date+'<div class="muted mini">'+dateLabel+'</div></td><td><select data-day-status>'+options+'</select></td><td><input data-day-hours type="number" min="0" max="24" step=".25" value="'+(Number(saved.hours)||0)+'" style="width:82px"></td><td><input data-day-note value="'+esc(saved.note||"")+'" placeholder="Комментарий"></td></tr>';
+ }).join("");
+ modal('<div class="modal-top"><h2>Табель · '+esc(e.name)+' · '+month+'</h2><button class="x" onclick="closeModal()">×</button></div><form id="ts-form" class="formgrid"><input type="hidden" name="month" value="'+month+'"><label class="field">Период<input value="'+month+'" readonly></label><label class="field">Премия за месяц, ₽<input name="bonus" type="number" min="0" step=".01" value="'+(Number(t.bonus)||0)+'"></label><label class="field wide">Общий комментарий<input name="note" value="'+esc(t.note||"")+'"></label><div class="wide table-wrap"><table><thead><tr><th>Дата</th><th>Отметка</th><th>Часы</th><th>Комментарий</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="wide notice">Часы суммируются только по дням с отметкой «Работа». Отпуска и больничные здесь фиксируются как отметки табеля, но пока не рассчитывают оплату автоматически.</div><div class="wide actions"><button class="btn" type="submit">Сохранить ежедневные отметки</button></div></form>');
+ document.getElementById("ts-form").onsubmit=ev=>{
+  ev.preventDefault();
+  const form=ev.target,formValues=Object.fromEntries(new FormData(form));
+  const days=Array.from(form.querySelectorAll("[data-day]")).map(row=>({
+   date:row.dataset.day,
+   status:row.querySelector("[data-day-status]").value,
+   hours:Number(row.querySelector("[data-day-hours]").value)||0,
+   note:row.querySelector("[data-day-note]").value.trim()
+  }));
+  if(days.some(day=>day.hours<0||day.hours>24))return alert("Проверьте часы: для одного календарного дня допустимо от 0 до 24.");
+  const totalHours=days.reduce((sum,day)=>sum+(day.status==="worked"?day.hours:0),0);
+  const updated={employeeId:id,month:formValues.month,hours:Number(totalHours.toFixed(2)),bonus:Number(formValues.bonus)||0,note:formValues.note||"",days};
+  const old=db.timesheets.find(x=>x.employeeId===id&&x.month===updated.month);
+  if(old)Object.assign(old,updated);else db.timesheets.push(updated);
+  save();closeModal();timesheet(updated.month);
+ };
 }
 
 function absences(){
@@ -388,7 +420,19 @@ function payPayroll(id){
 
 
 function exportEmployeesXlsx(){saveXlsx([["МёдБери — реестр сотрудников"],["Дата формирования",new Date().toLocaleDateString("ru-RU")],[],["ФИО","Должность","Подразделение","Телефон","E-mail","Тип оплаты","Ставка","Статус"],...db.employees.map(e=>[e.name,e.position||"",e.department||"",e.phone||"",e.email||"",e.payType==="hourly"?"Почасовая":"Оклад",e.rate,e.active===false?"Не работает":"Работает"])],"medberi-employees.xlsx","Сотрудники")}
-function exportTimesheetXlsx(month){saveXlsx([["МёдБери — табель учёта рабочего времени"],["Период",month],[],["Сотрудник","Должность","Тип оплаты","Часы","Премия, ₽","Комментарий"],...db.employees.filter(e=>e.active!==false).map(e=>{const t=db.timesheets.find(x=>x.employeeId===e.id&&x.month===month)||{};return [e.name,e.position||"",e.payType==="hourly"?"Почасовая":"Оклад",Number(t.hours||0),Number(t.bonus||0),t.note||""]})],"medberi-timesheet-"+month+".xlsx","Табель")}
+function exportTimesheetXlsx(month){
+ const rows=[["МёдБери — табель учёта рабочего времени"],["Период",month],[],["Сотрудник","Должность","Тип оплаты","Дата","Отметка","Часы","Премия, ₽","Комментарий"]];
+ db.employees.filter(e=>e.active!==false).forEach(e=>{
+  const t=db.timesheets.find(x=>x.employeeId===e.id&&x.month===month)||{};
+  const paymentType=e.payType==="hourly"?"Почасовая":"Оклад";
+  if(Array.isArray(t.days)&&t.days.length){
+   t.days.forEach(day=>rows.push([e.name,e.position||"",paymentType,day.date,day.status,Number(day.hours||0),Number(t.bonus||0),day.note||t.note||""]));
+  }else{
+   rows.push([e.name,e.position||"",paymentType,month,"Итог старой записи",Number(t.hours||0),Number(t.bonus||0),t.note||""]);
+  }
+ });
+ saveXlsx(rows,"medberi-timesheet-"+month+".xlsx","Табель");
+}
 function exportAbsencesXlsx(){saveXlsx([["МёдБери — реестр отсутствий"],[],["Сотрудник","Тип","С даты","По дату","Статус","Документ / основание"],...db.absences.map(a=>[a.employeeName,a.type,a.from,a.to,a.status||"Зарегистрировано",a.reason||""])],"medberi-absences.xlsx","Отсутствия")}
 function exportHrEventsXlsx(){saveXlsx([["МёдБери — журнал поощрений и дисциплинарных событий"],[],["Дата","Сотрудник","Событие","Сумма, ₽","Основание"],...db.hrEvents.map(x=>[x.date,x.employeeName,x.type,Number(x.amount||0),x.reason||""])],"medberi-hr-events.xlsx","События")}
 function exportHrDocumentsXlsx(){saveXlsx([["МёдБери — реестр кадровых документов"],[],["Дата","Сотрудник","Тип документа","Номер","Комментарий / ссылка"],...db.hrDocuments.map(d=>[d.date,d.employeeName,d.type,d.number||"",d.note||""])],"medberi-hr-documents.xlsx","Документы")}
