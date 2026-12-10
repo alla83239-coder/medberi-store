@@ -238,8 +238,6 @@ grant select,insert,update,delete on public.hr_employee_private,
   public.hr_employee_documents,public.hr_family_members to authenticated;
 grant select on public.hr_audit_log to authenticated;
 revoke insert,update,delete on public.hr_audit_log from authenticated;
-revoke all on function public.hr_reject_audit_mutation() from public, anon, authenticated;
-revoke all on function public.hr_write_change_audit() from public, anon, authenticated;
 revoke all on sequence public.hr_audit_log_id_seq from authenticated;
 
 -- Append-only audit log.
@@ -262,7 +260,7 @@ create or replace function public.hr_write_change_audit()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = pg_catalog, public, pg_temp
 as $function$
 declare
   v_old jsonb;
@@ -324,5 +322,8 @@ for each row execute function public.hr_write_change_audit();
 drop trigger if exists hr_employment_terms_audit on public.hr_employment_terms;
 create trigger hr_employment_terms_audit after insert or update or delete on public.hr_employment_terms
 for each row execute function public.hr_write_change_audit();
+
+revoke all on function public.hr_reject_audit_mutation() from public, anon, authenticated;
+revoke all on function public.hr_write_change_audit() from public, anon, authenticated;
 
 commit;
