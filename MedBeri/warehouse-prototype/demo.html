@@ -52,6 +52,17 @@ document.body.dataset.role=demoRole;
 const roleNames={owner:"Владелец",manager:"Менеджер",viewer:"Только просмотр"};
 function setDemoRole(role){if(!roleNames[role])return;demoRole=role;document.body.dataset.role=role;document.getElementById("demo-role").value=role;document.getElementById("demo-role-label").textContent="ДЕМО · "+roleNames[role];document.querySelector(".side-note").innerHTML="ДЕМО · "+roleNames[role]+"<br>Изменения только в локальной учебной базе. Рабочие данные недоступны.";}
 const save=()=>{try{localStorage.setItem("mb-warehouse-prototype-v2",JSON.stringify(db));return true}catch(err){console.error("Warehouse save failed",err);alert("Не удалось сохранить данные в браузере. Освободите место или скачайте резервную копию. Не закрывайте страницу, пока не сохраните данные.");return false}};
+if(!db.demoHrSeeded){
+ if(!db.employees.length){
+  db.employees=[
+   {id:1,name:"Александра Демонстрационная",position:"Менеджер по продажам",department:"Продажи",phone:"",email:"demo-sales@example.test",payType:"salary",rate:65000,active:true},
+   {id:2,name:"Илья Учебный",position:"Кладовщик",department:"Склад",phone:"",email:"demo-warehouse@example.test",payType:"hourly",rate:450,active:true}
+  ];
+  db.nextEmployee=3;
+  db.timesheets.push({employeeId:2,month:new Date().toISOString().slice(0,7),hours:96,bonus:2000,note:"Учебная запись для демонстрации"});
+ }
+ db.demoHrSeeded=true;
+}
 const money=n=>(Number(n)||0).toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₽";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const item=id=>db.items.find(x=>x.id===Number(id));
