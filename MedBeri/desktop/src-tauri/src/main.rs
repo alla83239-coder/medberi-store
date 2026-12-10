@@ -30,6 +30,16 @@ struct LocalVault {
     key: Mutex<Option<[u8; KEY_BYTES]>>,
 }
 
+impl Drop for LocalVault {
+    fn drop(&mut self) {
+        if let Ok(guard) = self.key.get_mut() {
+            if let Some(key) = guard.as_mut() {
+                key.zeroize();
+            }
+        }
+    }
+}
+
 #[derive(Serialize)]
 struct VaultStatus {
     initialized: bool,
