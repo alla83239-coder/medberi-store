@@ -203,12 +203,13 @@ const seed=[
 {id:8,name:"Чай травяной",sku:"ЧАЙ-ТР",cat:"Товары",unit:"уп",stock:42,min:15,cost:92,last:95,supplier:"Травы",lead:3}
 ];
 const blank=()=>({items:structuredClone(seed),receipts:[],moves:[],orders:[],expenses:[],inventories:[],suppliers:[],nextReceipt:1});
-const blankLocal=()=>({items:[],receipts:[],moves:[],orders:[],expenses:[],inventories:[],suppliers:[],nextReceipt:1,employees:[],timesheets:[],payrolls:[],payments:[],absences:[],hrEvents:[],hrDocuments:[],nextEmployee:1});
+const defaultPayrollSettings=()=>({region:"г. Омск, Омская область",districtCoefficient:1.15,northernAllowancePct:0,monthlyNormHours:0,rkSeparateTaxBase:true});
+const blankLocal=()=>({items:[],receipts:[],moves:[],orders:[],expenses:[],inventories:[],suppliers:[],nextReceipt:1,employees:[],timesheets:[],payrolls:[],payments:[],absences:[],hrEvents:[],hrDocuments:[],nextEmployee:1,payrollSettings:defaultPayrollSettings()});
 const isDesktop=!!(window.__TAURI__&&window.__TAURI__.core&&window.__TAURI__.core.invoke);
 const tauriInvoke=isDesktop?window.__TAURI__.core.invoke:null;
 let localVaultUnlocked=false,localSaveChain=Promise.resolve(),localSaveError=null,localSaveErrorShown=false;
 let db;try{db=isDesktop?blankLocal():(JSON.parse(localStorage.getItem("mb-warehouse-prototype-v2"))||blank())}catch{db=isDesktop?blankLocal():blank()}
-db.employees??=[];db.timesheets??=[];db.payrolls??=[];db.payments??=[];db.absences??=[];db.hrEvents??=[];db.hrDocuments??=[];db.nextEmployee??=1;
+db.employees??=[];db.timesheets??=[];db.payrolls??=[];db.payments??=[];db.absences??=[];db.hrEvents??=[];db.hrDocuments??=[];db.nextEmployee??=1;db.payrollSettings={...defaultPayrollSettings(),...(db.payrollSettings||{})};
 let page="overview",activeModule="warehouse",receiptLines=[],editingReceiptId=null;
 let demoRole=new URLSearchParams(location.search).get("role");if(!["owner","manager","viewer"].includes(demoRole))demoRole="owner";
 document.body.dataset.role=demoRole;
@@ -359,6 +360,7 @@ function openEmployee(id){
  const documentRows=docs.map(d=>'<tr><td>'+esc(d.name)+'</td><td>'+esc(d.mime||"—")+'</td><td>'+Math.ceil((Number(d.size)||0)/1024)+' КБ</td><td>'+esc(d.addedAt||"—")+'</td><td><button class="btn secondary" type="button" onclick="downloadEmployeeDocument('+e.id+','+d.id+')">Скачать</button> <button class="btn secondary" type="button" onclick="removeEmployeeDocument('+e.id+','+d.id+')">Удалить</button></td></tr>').join("");
  const value=(key)=>esc(e[key]??"");
  const familyText=(e.familyMembers||[]).map(member=>[member.relation||"",member.name||"",member.birthDate||"",member.dependent?"да":"нет"].join(" | ")).join("\n");
+ const taxChildrenText=(e.taxChildren||[]).map(child=>[child.name||"",child.birthDate||"",child.disabilityGroup||"нет",child.fullTimeStudent?"да":"нет"].join(" | ")).join("\n");
  const workingDays=Array.isArray(e.workdays)?e.workdays:[1,2,3,4,5];
  const weekdays=[[1,"Пн"],[2,"Вт"],[3,"Ср"],[4,"Чт"],[5,"Пт"],[6,"Сб"],[7,"Вс"]];
  const workdayControls=weekdays.map(([day,label])=>'<label class="field" style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="workdays" value="'+day+'" '+(workingDays.includes(day)?"checked":"")+' style="width:auto"> '+label+'</label>').join("");
@@ -402,7 +404,7 @@ function openEmployee(id){
   <div class="wide"><h3>Работа и оплата</h3></div>
   <label class="field">Должность<input name="position" value="${value("position")}"></label>
   <label class="field">Подразделение<input name="department" value="${value("department")}"></label>
-  <label class="field">Место работы<input name="workLocation" value="${value("workLocation")}"></label>
+  <label class="field">Место работы<input name="workLocation" value="${value("workLocation")||db.payrollSettings?.region||defaultPayrollSettings().region}"></label>
   <label class="field">Вид занятости<select name="employmentType"><option value="">Не указан</option><option value="main" ${selected("employmentType","main")}>Основное место работы</option><option value="part_time" ${selected("employmentType","part_time")}>Внутреннее совместительство</option><option value="external_part_time" ${selected("employmentType","external_part_time")}>Внешнее совместительство</option><option value="civil_contract" ${selected("employmentType","civil_contract")}>ГПХ</option></select></label>
   <label class="field">Дата приёма<input name="hireDate" type="date" value="${value("hireDate")}"></label>
   <label class="field">Дата увольнения<input name="dismissalDate" type="date" value="${value("dismissalDate")}"></label>
@@ -413,6 +415,25 @@ function openEmployee(id){
   <label class="field">Окончание смены<input name="shiftEnd" type="time" value="${value("shiftEnd")}"></label>
   <label class="field">Система оплаты<select name="payType"><option value="salary" ${selected("payType","salary")}>Оклад за месяц</option><option value="hourly" ${selected("payType","hourly")}>Почасовая</option></select></label>
   <label class="field">Ставка, ₽<input name="rate" type="number" min="0" step=".01" required value="${Number(e.rate)||0}"></label>
+  <label class="field">Районный коэффициент (множитель)<input name="districtCoefficient" type="number" min="1" max="3" step=".01" placeholder="По настройке организации" value="${value("districtCoefficient")}"></label>
+  <label class="field">Северная надбавка, %<input name="northAllowancePct" type="number" min="0" max="100" step=".1" value="${Number(e.northAllowancePct??db.payrollSettings?.northernAllowancePct)||0}"></label>
+  <div class="wide"><h3>Налоговые вычеты и льготы</h3></div>
+  <label class="field">Налоговый статус<select name="taxStatus"><option value="resident" ${selected("taxStatus","resident")}>Налоговый резидент РФ</option><option value="nonresident" ${selected("taxStatus","nonresident")}>Нерезидент РФ — требуется отдельная настройка</option></select></label>
+  <label class="field">Дети для стандартного вычета<textarea name="taxChildrenText" rows="3" placeholder="ФИО | дата рождения ГГГГ-ММ-ДД | группа инвалидности (нет/I/II/III) | очное обучение (да/нет)">${esc(taxChildrenText)}</textarea><span class="muted mini">Одна строка на ребёнка. Очерёдность определяется по дате рождения. Заполняйте только при наличии права и подтверждающих документов.</span></label>
+  <label class="field">Основание двойного вычета<select name="soleParentStatus"><option value="none" ${selected("soleParentStatus","none")}>Нет</option><option value="sole_parent" ${selected("soleParentStatus","sole_parent")}>Единственный родитель по документам</option><option value="double_refusal" ${selected("soleParentStatus","double_refusal")}>Двойной вычет по отказу второго родителя</option></select></label>
+  <label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="soleParentConfirmed" ${e.soleParentConfirmed?"checked":""} style="width:auto"> Право проверено, документы получены</label>
+  <label class="field">Документ — основание двойного вычета<input name="soleParentDocument" value="${value("soleParentDocument")}" placeholder="Вид, номер и дата документа"></label>
+  <label class="field">Дата вступления в новый брак<input name="taxMarriageDate" type="date" value="${value("taxMarriageDate")}"></label>
+  <label class="field">Личный стандартный вычет по ст. 218 НК РФ<select name="personalStandardDeduction"><option value="0" ${Number(e.personalStandardDeduction||0)===0?"selected":""}>Нет</option><option value="500" ${Number(e.personalStandardDeduction||0)===500?"selected":""}>500 ₽ в месяц</option><option value="3000" ${Number(e.personalStandardDeduction||0)===3000?"selected":""}>3 000 ₽ в месяц</option></select></label>
+  <label class="field">Основание личного вычета<input name="personalStandardDeductionBasis" value="${value("personalStandardDeductionBasis")}" placeholder="Категория по ст. 218 НК РФ"></label>
+  <label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="personalStandardDeductionVerified" ${e.personalStandardDeductionVerified?"checked":""} style="width:auto"> Льготная категория подтверждена</label>
+  <label class="field">Документ — основание личного вычета<input name="personalStandardDeductionDocument" value="${value("personalStandardDeductionDocument")}"></label>
+  <label class="field">Вычет по уведомлению ФНС, общий лимит, ₽<input name="taxNoticeAmount" type="number" min="0" step=".01" value="${Number(e.taxNoticeAmount)||0}"></label>
+  <label class="field">Номер уведомления ФНС<input name="taxNoticeNumber" value="${value("taxNoticeNumber")}"></label>
+  <label class="field">Дата начала действия уведомления<input name="taxNoticeStart" type="date" value="${value("taxNoticeStart")}"></label>
+  <label class="field">Дата окончания действия уведомления<input name="taxNoticeEnd" type="date" value="${value("taxNoticeEnd")}"></label>
+  <div class="wide notice">Двойной детский вычет применяется только при документально подтверждённом основании. Сам по себе развод или отметка «не состоит в браке» не подтверждают статус единственного родителя. Личные вычеты 500/3 000 ₽ и вычеты по уведомлению ФНС требуют проверки основания и документов.</div>
+
   <label class="field">Условия действуют с<input name="termsEffectiveFrom" type="date" required value="${esc(termsDateDefault)}"></label>
   <label class="field wide">Основание изменения условий<input name="termsReason" value="" placeholder="Например, приём на работу, перевод, изменение оклада"></label>
   <div class="wide"><h3>История условий работы и оплаты (${termsHistory.length})</h3><div class="table-wrap"><table><thead><tr><th>Действует с</th><th>Должность</th><th>Подразделение</th><th>Занятость</th><th>Оплата</th><th>Ставка, ₽</th><th>График</th><th>Основание</th></tr></thead><tbody>${termsHistoryRows||'<tr><td colspan="8" class="muted">История появится после сохранения первоначальных или изменённых условий.</td></tr>'}</tbody></table></div></div>
@@ -439,13 +460,32 @@ function openEmployee(id){
   if(!f.workdays.length)return alert("Выберите хотя бы один рабочий день недели.");
   f.dailyHours=Number(f.dailyHours)||8;
   f.rate=Number(f.rate);
+  f.districtCoefficient=String(f.districtCoefficient||"").trim()===""?"":Number(f.districtCoefficient);
+  f.northAllowancePct=Number(f.northAllowancePct)||0;
+  f.taxStatus=f.taxStatus||"resident";
+  f.soleParentConfirmed=!!form.elements.soleParentConfirmed?.checked;
+  f.personalStandardDeduction=Number(f.personalStandardDeduction)||0;
+  f.personalStandardDeductionVerified=!!form.elements.personalStandardDeductionVerified?.checked;
+  f.taxNoticeAmount=Number(f.taxNoticeAmount)||0;
+  f.taxChildren=String(f.taxChildrenText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
+   const parts=line.split("|").map(part=>part.trim());
+   return {name:parts[0]||"",birthDate:parts[1]||"",disabilityGroup:(parts[2]||"нет").toUpperCase(),fullTimeStudent:/^(да|yes|true|1)$/i.test(parts[3]||"")};
+  });
+  delete f.taxChildrenText;
   f.active=f.active==="true";
   if(f.hireDate&&f.dismissalDate&&f.dismissalDate<f.hireDate)return alert("Дата увольнения не может быть раньше даты приёма.");
   if(f.personnelNo&&db.employees.some(x=>x.id!==e.id&&x.personnelNo===f.personnelNo))return alert("Такой табельный номер уже используется.");
+  if(f.districtCoefficient!==""&&(!Number.isFinite(f.districtCoefficient)||f.districtCoefficient<1||f.districtCoefficient>3))return alert("Районный коэффициент укажите множителем от 1,00 до 3,00.");
+  if(f.northAllowancePct<0||f.northAllowancePct>100)return alert("Проверьте размер процентной надбавки.");
+  if(f.taxChildren.some(child=>!/^\d{4}-\d{2}-\d{2}$/.test(child.birthDate)||!["НЕТ","I","II","III"].includes(child.disabilityGroup)))return alert("В строках о детях проверьте дату рождения и группу инвалидности: нет, I, II или III.");
+  if(f.soleParentStatus!=="none"&&(!f.soleParentConfirmed||!String(f.soleParentDocument||"").trim()))return alert("Для двойного вычета подтвердите проверку права и укажите подтверждающий документ.");
+  if(f.soleParentStatus==="sole_parent"&&f.maritalStatus==="married"&&!f.taxMarriageDate)return alert("Для единственного родителя, вступившего в брак, укажите дату регистрации брака.");
+  if(f.personalStandardDeduction>0&&(!f.personalStandardDeductionVerified||!String(f.personalStandardDeductionBasis||"").trim()||!String(f.personalStandardDeductionDocument||"").trim()))return alert("Личный стандартный вычет требует подтверждённой категории и документа.");
+  if(f.taxNoticeAmount>0&&(!String(f.taxNoticeNumber||"").trim()||!f.taxNoticeStart||!f.taxNoticeEnd||f.taxNoticeEnd<f.taxNoticeStart))return alert("Для вычета по уведомлению ФНС укажите номер и корректный срок действия уведомления.");
   if(!termsEffectiveFrom)return alert("Укажите дату начала действия условий работы и оплаты.");
-  const termKeys=["position","department","employmentType","schedule","workdays","dailyHours","shiftStart","shiftEnd","payType","rate"];
+  const termKeys=["position","department","workLocation","districtCoefficient","northAllowancePct","employmentType","schedule","workdays","dailyHours","shiftStart","shiftEnd","payType","rate"];
   const currentTerms={
-   position:e.position||"",department:e.department||"",employmentType:e.employmentType||"",schedule:e.schedule||"",
+   position:e.position||"",department:e.department||"",workLocation:e.workLocation||"",districtCoefficient:e.districtCoefficient??"",northAllowancePct:Number(e.northAllowancePct)||0,employmentType:e.employmentType||"",schedule:e.schedule||"",
    workdays:Array.isArray(e.workdays)?e.workdays:[1,2,3,4,5],dailyHours:Number(e.dailyHours)||8,
    shiftStart:e.shiftStart||"",shiftEnd:e.shiftEnd||"",payType:e.payType||"salary",rate:Number(e.rate)||0
   };
@@ -619,20 +659,159 @@ function downloadHrDocument(d){
 
 
 function help(){
- document.getElementById("view").innerHTML='<div class="notice">Инструкция находится внутри кадрового модуля. Нажмите на нужный раздел, чтобы раскрыть пошаговые действия. Это руководство описывает текущие функции демоверсии; незавершённые автоматизации отмечены отдельно.</div><div class="card"><h2>Быстрый старт</h2><ol><li>Создайте карточки сотрудников.</li><li>Заполняйте табель и регистрируйте отсутствия.</li><li>Фиксируйте премии и дисциплинарные события с основанием.</li><li>Проверьте начисления и только после проверки отмечайте выплату.</li><li>Регистрируйте кадровые документы и сохраняйте резервные копии.</li></ol></div><div class="card" style="margin-top:14px"><h2>Инструкция по разделам</h2><div class="guide-list"><details open><summary>1. Сотрудники</summary><p>Откройте «Сотрудники» → «Добавить сотрудника». Заполните ФИО, должность, подразделение, контакты, тип оплаты и ставку. При прекращении работы меняйте статус на «Не работает», чтобы сохранить историю.</p></details><details><summary>2. Графики и табель</summary><p>Сейчас фиксируются часы за месяц и комментарий. Для почасового сотрудника часы используются в демонстрационном расчёте. Сменные графики, праздники, переработки и автоматический контроль опозданий ещё не реализованы.</p></details><details><summary>3. Отпуска и больничные</summary><p>Нажмите «Зарегистрировать отсутствие», выберите сотрудника, тип, даты и основание. Запись попадёт в реестр. Сейчас она не меняет табель и не рассчитывает отпускные или больничные автоматически.</p></details><details><summary>4. Премии и взыскания</summary><p>Добавьте событие, выберите сотрудника, дату, тип, сумму и основание. События сохраняются в журнале, но премии пока не включаются автоматически в расчётную ведомость. Денежные штрафы не назначаются автоматически: допустимые удержания определяются законом.</p></details><details><summary>5. Начисления и зарплата</summary><p>Расчёт текущего месяца создаёт ведомость по активным сотрудникам: оклад или ставка × часы плюс премия из табеля. Налоги, взносы, отпускные, больничные и удержания пока не рассчитываются. Повторный расчёт за месяц блокируется.</p></details><details><summary>6. Выплата</summary><p>Отмечайте выплату только после фактического перечисления денег. В демоверсии это смена статуса, а не банковский перевод и не бухгалтерская проводка.</p></details><details><summary>7. Кадровые документы</summary><p>Зарегистрируйте тип документа, дату, номер и комментарий или ссылку. Это реестр, а не генератор юридически значимых приказов и договоров. Файловое хранилище и электронная подпись ещё не подключены.</p></details><details><summary>8. Роли и конфиденциальность</summary><p>Переключатель ролей сейчас демонстрационный. Не вносите реальные персональные данные, медицинские сведения и суммы зарплаты: локальная демоверсия не является защищённой кадровой системой. В рабочей версии будут отдельные разрешения.</p></details></div></div>';
+ document.getElementById("view").innerHTML='<div class="notice">Инструкция находится внутри кадрового модуля. Нажмите на нужный раздел, чтобы раскрыть пошаговые действия. Это руководство описывает текущие функции демоверсии; незавершённые автоматизации отмечены отдельно.</div><div class="card"><h2>Быстрый старт</h2><ol><li>Создайте карточки сотрудников.</li><li>Заполняйте табель и регистрируйте отсутствия.</li><li>Фиксируйте премии и дисциплинарные события с основанием.</li><li>Проверьте начисления и только после проверки отмечайте выплату.</li><li>Регистрируйте кадровые документы и сохраняйте резервные копии.</li></ol></div><div class="card" style="margin-top:14px"><h2>Инструкция по разделам</h2><div class="guide-list"><details open><summary>1. Сотрудники</summary><p>Откройте «Сотрудники» → «Добавить сотрудника». Заполните ФИО, должность, подразделение, контакты, тип оплаты и ставку. При прекращении работы меняйте статус на «Не работает», чтобы сохранить историю.</p></details><details><summary>2. Графики и табель</summary><p>Сейчас фиксируются часы за месяц и комментарий. Для почасового сотрудника часы используются в демонстрационном расчёте. Сменные графики, праздники, переработки и автоматический контроль опозданий ещё не реализованы.</p></details><details><summary>3. Отпуска и больничные</summary><p>Нажмите «Зарегистрировать отсутствие», выберите сотрудника, тип, даты и основание. Запись попадёт в реестр. Сейчас она не меняет табель и не рассчитывает отпускные или больничные автоматически.</p></details><details><summary>4. Премии и взыскания</summary><p>Добавьте событие, выберите сотрудника, дату, тип, сумму и основание. События сохраняются в журнале, но премии пока не включаются автоматически в расчётную ведомость. Денежные штрафы не назначаются автоматически: допустимые удержания определяются законом.</p></details><details><summary>5. Начисления и зарплата</summary><p>Расчёт учитывает оклад или ставку × табельные часы, премии, районный коэффициент и подтверждённые налоговые вычеты. НДФЛ считается накопительно с начала года по прогрессивной шкале; суммы районного коэффициента и процентной надбавки учитываются отдельно при включённой настройке. Для детских вычетов укажите детей, документально подтверждённый статус единственного родителя и другие основания в карточке сотрудника. Нерезиденты, отпускные, больничные, страховые взносы работодателя и исполнительные удержания требуют отдельной настройки и в этой версии не рассчитываются. Непомеченную как выплаченную ведомость текущего месяца можно обновить.</p></details><details><summary>6. Выплата</summary><p>Отмечайте выплату только после фактического перечисления денег. В демоверсии это смена статуса, а не банковский перевод и не бухгалтерская проводка.</p></details><details><summary>7. Кадровые документы</summary><p>Зарегистрируйте тип документа, дату, номер и комментарий или ссылку. Это реестр, а не генератор юридически значимых приказов и договоров. Файловое хранилище и электронная подпись ещё не подключены.</p></details><details><summary>8. Роли и конфиденциальность</summary><p>Переключатель ролей сейчас демонстрационный. Не вносите реальные персональные данные, медицинские сведения и суммы зарплаты: локальная демоверсия не является защищённой кадровой системой. В рабочей версии будут отдельные разрешения.</p></details></div></div>';
 }
+
+function roundMoney(value){return Math.round((Number(value)||0)*100)/100}
+function taxRound(value){return Math.round((Number(value)||0))}
+function progressiveNDFL(base){
+ const amount=Math.max(0,Number(base)||0);
+ const bands=[[2400000,.13],[5000000,.15],[20000000,.18],[50000000,.20],[Infinity,.22]];
+ let lower=0,tax=0;
+ for(const [upper,rate] of bands){if(amount>lower)tax+=(Math.min(amount,upper)-lower)*rate;lower=upper;if(amount<=upper)break}
+ return taxRound(tax);
+}
+function regionalNDFL(base){const amount=Math.max(0,Number(base)||0);return taxRound(Math.min(amount,5000000)*.13+Math.max(0,amount-5000000)*.15)}
+function monthTaxablePrimary(p){return Number(p.taxablePrimaryGross??((Number(p.baseAmount)||0)+(Number(p.timesheetBonus)||0)+(Number(p.eventBonus)||0)))||0}
+function childDeductionForMonth(employee,year,month,primaryIncomeYtd){
+ if(primaryIncomeYtd>450000)return 0;
+ const children=(Array.isArray(employee.taxChildren)?employee.taxChildren:[]).slice().sort((a,b)=>String(a.birthDate||"").localeCompare(String(b.birthDate||"")));
+ let amount=0;
+ for(let index=0;index<children.length;index++){
+  const child=children[index],birth=String(child.birthDate||"");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(birth))continue;
+  const ageAtYearEnd=year-Number(birth.slice(0,4));
+  const student=!!child.fullTimeStudent;
+  const group=String(child.disabilityGroup||"НЕТ").toUpperCase();
+  const ordinaryEligible=ageAtYearEnd<=18||(student&&ageAtYearEnd<=24);
+  if(!ordinaryEligible)continue;
+  const orderDeduction=index===0?1400:index===1?2800:6000;
+  const disabledEligible=(ageAtYearEnd<=18&&group!=="НЕТ")||(student&&ageAtYearEnd<=24&&(group==="I"||group==="II"));
+  amount+=orderDeduction+(disabledEligible?12000:0);
+ }
+ const marriageMonth=String(employee.taxMarriageDate||"").slice(0,7);
+ const marriedAlready=employee.maritalStatus==="married"&&(!marriageMonth||month>marriageMonth);
+ let double=false;
+ if(employee.soleParentStatus==="sole_parent"&&employee.soleParentConfirmed&&!marriedAlready)double=true;
+ if(employee.soleParentStatus==="double_refusal"&&employee.soleParentConfirmed)double=true;
+ return amount*(double?2:1);
+}
+function payrollSettingsModal(){
+ const setting=db.payrollSettings||defaultPayrollSettings();
+ modal('<div class="modal-top"><h2>Настройки расчёта зарплаты</h2><button class="x" onclick="closeModal()">×</button></div><form id="payroll-settings-form" class="formgrid"><label class="field wide">Регион и место работы по умолчанию<input name="region" required value="'+esc(setting.region||"г. Омск, Омская область")+'"></label><label class="field">Районный коэффициент, множитель<input name="districtCoefficient" type="number" min="1" max="3" step=".01" required value="'+(Number(setting.districtCoefficient)||1.15)+'"></label><label class="field">Процентная северная надбавка, %<input name="northernAllowancePct" type="number" min="0" max="100" step=".1" value="'+(Number(setting.northernAllowancePct)||0)+'"></label><label class="field">Норма часов за месяц<input name="monthlyNormHours" type="number" min="0" max="400" step=".01" value="'+(Number(setting.monthlyNormHours)||0)+'"><span class="muted mini">0 — полный месячный оклад. Укажите норму производственного календаря, если нужен расчёт пропорционально отработанным часам.</span></label><label class="field" style="display:flex;align-items:center;gap:8px"><input name="rkSeparateTaxBase" type="checkbox" '+(setting.rkSeparateTaxBase!==false?"checked":"")+' style="width:auto"> Отдельная налоговая база РК и надбавки</label><div class="wide notice">Для Омской области установлен коэффициент 1,15; северная процентная надбавка по месту работы в Омске не применяется. Значения можно переопределить для сотрудника, работающего в другой местности.</div><div class="wide actions"><button class="btn" type="submit">Сохранить настройки</button><button class="btn secondary" type="button" onclick="closeModal()">Отмена</button></div></form>');
+ document.getElementById("payroll-settings-form").onsubmit=event=>{
+  event.preventDefault();const f=Object.fromEntries(new FormData(event.target));
+  const coefficient=Number(f.districtCoefficient),north=Number(f.northernAllowancePct)||0,norm=Number(f.monthlyNormHours)||0;
+  if(!Number.isFinite(coefficient)||coefficient<1||coefficient>3)return alert("Коэффициент должен быть от 1,00 до 3,00.");
+  if(north<0||north>100||norm<0||norm>400)return alert("Проверьте процентную надбавку и норму часов.");
+  db.payrollSettings={region:String(f.region||"").trim(),districtCoefficient:coefficient,northernAllowancePct:north,monthlyNormHours:norm,rkSeparateTaxBase:event.target.elements.rkSeparateTaxBase.checked};
+  save();closeModal();payroll();
+ };
+}
+function showPayrollSlip(id){
+ const p=db.payrolls.find(item=>item.id===id);if(!p)return;
+ const rows=[
+  ["Оклад / оплата по часам",p.baseAmount||0],
+  ["Премия из табеля",p.timesheetBonus||0],
+  ["Премии и доплаты",p.eventBonus||0],
+  ["Районный коэффициент",p.districtCoefficientAmount||0],
+  ["Северная надбавка",p.northernAllowanceAmount||0]
+ ];
+ const lines=rows.map(([label,amount])=>'<div class="summary"><span>'+label+'</span><b>'+money(amount)+'</b></div>').join("");
+ const deductionRows=[
+  ["Детские стандартные вычеты",p.childDeduction||0],
+  ["Личный стандартный вычет",p.personalStandardDeduction||0],
+  ["Вычет по уведомлению ФНС",p.taxNoticeDeduction||0],
+  ["НДФЛ с основной базы",p.ndflPrimary||0],
+  ["НДФЛ с районного коэффициента и надбавок",p.ndflRegional||0]
+ ].map(([label,amount])=>'<div class="summary"><span>'+label+'</span><b>'+money(amount)+'</b></div>').join("");
+ modal('<div class="modal-top"><h2>Расчётный лист · '+esc(p.employeeName)+'</h2><button class="x" onclick="closeModal()">×</button></div><div class="muted mini">Период: '+esc(p.month)+' · Место работы: '+esc(p.workLocation||"—")+'</div><h3>Начисления</h3>'+lines+'<div class="summary"><b>Всего начислено</b><b>'+money(p.gross)+'</b></div><h3>Вычеты и удержания</h3>'+deductionRows+'<div class="summary"><b>Всего НДФЛ</b><b>'+money(p.ndfl||p.deductions||0)+'</b></div><div class="summary"><b>К выплате</b><b>'+money(p.net)+'</b></div><div class="notice">Страховые взносы работодателя не вычитаются из зарплаты сотрудника и в этой версии пока не рассчитываются. Отпускные, больничные и иные специальные начисления также требуют отдельного расчётного контура.</div>');
+}
+
 function payroll(){
- const periods=[...new Set(db.payrolls.map(x=>x.month))].sort().reverse();
- document.getElementById("view").innerHTML='<div class="section-head"><h2>Расчётные ведомости</h2><div class="actions"><button class="btn secondary" onclick="exportPayrollXlsx()">Скачать ведомость Excel</button><button class="btn" onclick="calculatePayroll()">＋ Рассчитать текущий месяц</button></div></div><div class="notice">Расчёт демонстрационный: база (оклад или ставка × табельные часы) + премия из табеля + премии и доплаты из кадровых событий. НДФЛ, страховые взносы, отпускные, больничные, удержания и перерасчёты пока не рассчитываются.</div>'+(db.payrolls.length?'<div class="table-wrap"><table><thead><tr><th>Период</th><th>Сотрудник</th><th>База</th><th>Премия из табеля</th><th>Премии / доплаты</th><th>Начислено</th><th>Удержания</th><th>К выплате</th><th>Статус</th><th></th></tr></thead><tbody>'+db.payrolls.slice().reverse().map(p=>'<tr><td>'+p.month+'</td><td><b>'+esc(p.employeeName)+'</b></td><td>'+money(p.baseAmount??p.gross)+'</td><td>'+money(p.timesheetBonus||0)+'</td><td>'+money(p.eventBonus||0)+'</td><td>'+money(p.gross)+'</td><td>'+money(p.deductions||0)+'</td><td><b>'+money(p.net)+'</b></td><td>'+badge(p.paid?"Выплачено":"К выплате")+'</td><td>'+(p.paid?"":'<button class="btn secondary" onclick="payPayroll('+p.id+')">Отметить выплату</button>')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="card empty">Расчётных ведомостей пока нет.</div>');
+ const setting=db.payrollSettings||defaultPayrollSettings();
+ const rows=db.payrolls.slice().sort((a,b)=>String(b.month||"").localeCompare(String(a.month||"")));
+ document.getElementById("view").innerHTML=
+  '<div class="section-head"><h2>Расчётные ведомости</h2><div class="actions"><button class="btn secondary" onclick="payrollSettingsModal()">Настройки расчёта</button><button class="btn secondary" onclick="exportPayrollXlsx()">Скачать ведомость Excel</button><button class="btn" onclick="calculatePayroll()">＋ Рассчитать / обновить текущий месяц</button></div></div>'+
+  '<div class="notice">Место работы по умолчанию: <b>'+esc(setting.region)+'</b>. Районный коэффициент: <b>'+Number(setting.districtCoefficient||1.15).toFixed(2)+'</b>; северная надбавка: <b>'+Number(setting.northernAllowancePct||0)+'%</b>. В карточке сотрудника можно задать отдельные условия. Детские и иные подтверждённые вычеты уменьшают НДФЛ, но не начисленную зарплату.</div>'+
+  '<div class="notice">Норма часов '+(Number(setting.monthlyNormHours)>0?"задана: "+Number(setting.monthlyNormHours)+" ч — оклад будет пропорционален табельным часам.":"не задана — при окладной оплате начисляется полный месячный оклад; настройте норму часов для неполного месяца.")+' Отпускные, больничные, страховые взносы работодателя и исполнительные удержания пока не рассчитываются. Проверяйте расчётные листы и документы перед выплатой.</div>'+
+  (rows.length?'<div class="table-wrap"><table><thead><tr><th>Период</th><th>Сотрудник</th><th>База до РК</th><th>РК / надбавка</th><th>Начислено</th><th>НДФЛ</th><th>К выплате</th><th>Статус</th><th>Действия</th></tr></thead><tbody>'+
+  rows.map(p=>'<tr><td>'+esc(p.month)+'</td><td><b>'+esc(p.employeeName)+'</b></td><td>'+money(p.taxablePrimaryGross??p.baseAmount??p.gross)+'</td><td>'+money((Number(p.districtCoefficientAmount)||0)+(Number(p.northernAllowanceAmount)||0))+'</td><td>'+money(p.gross)+'</td><td>'+money(p.ndfl??p.deductions??0)+'</td><td><b>'+money(p.net)+'</b></td><td>'+badge(p.paid?"Выплачено":"К выплате")+'</td><td><button class="btn secondary" onclick="showPayrollSlip('+p.id+')">Расчётный лист</button> '+(p.paid?"":'<button class="btn secondary" onclick="payPayroll('+p.id+')">Отметить выплату</button>')+'</td></tr>').join("")+
+  '</tbody></table></div>':'<div class="card empty">Расчётных ведомостей пока нет.</div>')+
+  '<div class="footer">Расчёт использует накопительные базы НДФЛ за год и подтверждённые вычеты, внесённые в карточку сотрудника. Рабочая проверка на реальных начислениях обязательна.</div>';
 }
 function calculatePayroll(){
  if(!requireDemoWrite())return;
- const month=new Date().toISOString().slice(0,7),staff=db.employees.filter(e=>e.active!==false);
+ const month=new Date().toISOString().slice(0,7),year=Number(month.slice(0,4)),staff=db.employees.filter(e=>e.active!==false);
  if(!staff.length)return alert("Сначала добавьте сотрудников.");
- if(db.payrolls.some(p=>p.month===month))return alert("За этот месяц ведомость уже создана. Повторный расчёт заблокирован, чтобы не задвоить начисления.");
- const missing=staff.filter(e=>e.payType==="hourly"&&!db.timesheets.some(t=>t.employeeId===e.id&&t.month===month));
- if(missing.length&&!confirm("Нет табеля для: "+missing.map(e=>e.name).join(", ")+". Для них будет рассчитана только премия (если есть). Продолжить?"))return;
- staff.forEach(e=>{const t=db.timesheets.find(x=>x.employeeId===e.id&&x.month===month)||{hours:0,bonus:0};const base=+(e.payType==="hourly"?Number(e.rate)*Number(t.hours||0):Number(e.rate)).toFixed(2);const timesheetBonus=Number(t.bonus||0);const eventBonus=db.hrEvents.filter(x=>x.employeeId===e.id&&String(x.date||"").slice(0,7)===month&&["Премия","Доплата"].includes(x.type)).reduce((sum,x)=>sum+(Number(x.amount)||0),0);const gross=+(base+timesheetBonus+eventBonus).toFixed(2);db.payrolls.push({id:Date.now()+Math.random(),month,employeeId:e.id,employeeName:e.name,baseAmount:base,timesheetBonus,eventBonus,gross,deductions:0,net:gross,paid:false,createdAt:new Date().toISOString()})});
+ const existing=db.payrolls.filter(p=>p.month===month);
+ if(existing.some(p=>p.paid))return alert("Ведомость за этот месяц уже содержит отмеченные выплаты. Перерасчёт заблокирован, чтобы не менять выплаченные суммы.");
+ if(existing.length&&!confirm("За текущий месяц уже есть расчёт. Заменить все его строки новым расчётом с учётом окладов, районного коэффициента и подтверждённых вычетов?"))return;
+ const nonResidents=staff.filter(e=>(e.taxStatus||"resident")!=="resident");
+ if(nonResidents.length)return alert("Для расчёта НДФЛ настройте отдельные налоговые правила для нерезидентов: "+nonResidents.map(e=>e.name).join(", ")+". В этой версии расчёт нерезидентов намеренно не выполняется.");
+ const setting=db.payrollSettings||defaultPayrollSettings();
+ const monthlyNormHours=Number(setting.monthlyNormHours)||0;
+ if(monthlyNormHours>0){
+  const missing=staff.filter(e=>!db.timesheets.some(t=>t.employeeId===e.id&&t.month===month));
+  if(missing.length&&!confirm("Для сотрудников нет табеля за "+month+": "+missing.map(e=>e.name).join(", ")+". Их оклад при заданной норме часов будет рассчитан как 0. Продолжить?"))return;
+ }
+ const calculated=[];
+ for(const employee of staff){
+  const timesheet=db.timesheets.find(t=>t.employeeId===employee.id&&t.month===month)||{hours:0,bonus:0};
+  const hours=Number(timesheet.hours)||0;
+  let base=employee.payType==="hourly"?Number(employee.rate||0)*hours:Number(employee.rate||0);
+  if(employee.payType!=="hourly"&&monthlyNormHours>0)base=Number(employee.rate||0)*Math.min(hours,monthlyNormHours)/monthlyNormHours;
+  base=roundMoney(base);
+  const timesheetBonus=roundMoney(timesheet.bonus||0);
+  const eventBonus=roundMoney(db.hrEvents.filter(x=>x.employeeId===employee.id&&String(x.date||"").slice(0,7)===month&&["Премия","Доплата"].includes(x.type)).reduce((sum,x)=>sum+(Number(x.amount)||0),0));
+  const primaryGross=roundMoney(base+timesheetBonus+eventBonus);
+  const coefficient=Number(employee.districtCoefficient)||Number(setting.districtCoefficient)||1;
+  const northPct=Number(employee.northAllowancePct??setting.northernAllowancePct)||0;
+  const districtAmount=roundMoney(primaryGross*Math.max(0,coefficient-1));
+  const northernAmount=roundMoney(primaryGross*northPct/100);
+  const regionalGross=roundMoney(districtAmount+northernAmount);
+  const gross=roundMoney(primaryGross+regionalGross);
+  const prior=db.payrolls.filter(p=>p.employeeId===employee.id&&String(p.month||"").slice(0,4)===String(year)&&String(p.month)<month);
+  const priorPrimaryGross=prior.reduce((sum,p)=>sum+monthTaxablePrimary(p),0);
+  const priorRegionalGross=prior.reduce((sum,p)=>sum+(Number(p.regionalTaxBase??((Number(p.districtCoefficientAmount)||0)+(Number(p.northernAllowanceAmount)||0)))||0),0);
+  const priorPrimaryTax=prior.reduce((sum,p)=>sum+(Number(p.ndflPrimary)||0),0);
+  const priorRegionalTax=prior.reduce((sum,p)=>sum+(Number(p.ndflRegional)||0),0);
+  const priorDeductions=prior.reduce((sum,p)=>sum+(Number(p.taxDeductions)||0),0);
+  const priorNoticeDeduction=prior.reduce((sum,p)=>sum+(Number(p.taxNoticeDeduction)||0),0);
+  const primaryIncomeYtd=priorPrimaryGross+primaryGross;
+  const childDeduction=roundMoney(childDeductionForMonth(employee,year,month,primaryIncomeYtd));
+  const personalDeduction=employee.personalStandardDeductionVerified?Number(employee.personalStandardDeduction)||0:0;
+  let noticeDeduction=0;
+  const noticeAmount=Number(employee.taxNoticeAmount)||0;
+  const noticeMonthOk=(!employee.taxNoticeStart||month>=String(employee.taxNoticeStart).slice(0,7))&&(!employee.taxNoticeEnd||month<=String(employee.taxNoticeEnd).slice(0,7));
+  if(noticeAmount>0&&employee.taxNoticeNumber&&noticeMonthOk)noticeDeduction=roundMoney(Math.min(Math.max(0,noticeAmount-priorNoticeDeduction),Math.max(0,primaryGross-childDeduction-personalDeduction)));
+  const currentTaxDeductions=roundMoney(childDeduction+personalDeduction+noticeDeduction);
+  const useSeparateRegional=setting.rkSeparateTaxBase!==false;
+  const primaryTaxGross=primaryGross+(useSeparateRegional?0:regionalGross);
+  const priorPrimaryTaxGross=prior.reduce((sum,p)=>sum+Number(p.primaryTaxGross??(monthTaxablePrimary(p)+(useSeparateRegional?0:(Number(p.regionalTaxBase)||0)))),0);
+  const availableTaxBase=Math.max(0,priorPrimaryTaxGross+primaryTaxGross-priorDeductions);
+  const appliedTaxDeductions=Math.min(currentTaxDeductions,availableTaxBase);
+  const cumulativeTaxablePrimary=Math.max(0,priorPrimaryTaxGross+primaryTaxGross-priorDeductions-appliedTaxDeductions);
+  const cumulativePrimaryTax=progressiveNDFL(cumulativeTaxablePrimary);
+  const currentPrimaryTax=Math.max(0,cumulativePrimaryTax-priorPrimaryTax);
+  const cumulativeRegionalBase=useSeparateRegional?priorRegionalGross+regionalGross:0;
+  const currentRegionalTax=useSeparateRegional?Math.max(0,regionalNDFL(cumulativeRegionalBase)-priorRegionalTax):0;
+  const primaryTax=taxRound(currentPrimaryTax);
+  const regionalTax=taxRound(currentRegionalTax);
+  const ndfl=primaryTax+regionalTax;
+  const net=roundMoney(gross-ndfl);
+  calculated.push({
+   id:Date.now()+Math.random(),month,employeeId:employee.id,employeeName:employee.name,workLocation:employee.workLocation||setting.region,
+   baseAmount:base,timesheetBonus,eventBonus,taxablePrimaryGross:primaryGross,primaryTaxGross,districtCoefficient:coefficient,
+   districtCoefficientAmount:districtAmount,northernAllowancePct:northPct,northernAllowanceAmount:northernAmount,
+   regionalTaxBase:regionalGross,gross,childDeduction,personalStandardDeduction:personalDeduction,
+   taxNoticeDeduction:noticeDeduction,taxDeductions:appliedTaxDeductions,
+   primaryTaxableYtd:cumulativeTaxablePrimary,regionalTaxableYtd:cumulativeRegionalBase,
+   ndflPrimary:primaryTax,ndflRegional:regionalTax,ndfl,deductions:ndfl,net,paid:false,
+   taxNoticeNumber:employee.taxNoticeNumber||"",createdAt:new Date().toISOString()
+  });
+ }
+ db.payrolls=db.payrolls.filter(p=>p.month!==month).concat(calculated);
  save();payroll();
 }
 function payPayroll(id){
@@ -660,7 +839,7 @@ function exportTimesheetXlsx(month){
 function exportAbsencesXlsx(){saveXlsx([["МёдБери — реестр отсутствий"],[],["Сотрудник","Тип","С даты","По дату","Статус","Документ / основание"],...db.absences.map(a=>[a.employeeName,a.type,a.from,a.to,a.status||"Зарегистрировано",a.reason||""])],"medberi-absences.xlsx","Отсутствия")}
 function exportHrEventsXlsx(){saveXlsx([["МёдБери — журнал поощрений и дисциплинарных событий"],[],["Дата","Сотрудник","Событие","Сумма, ₽","Основание"],...db.hrEvents.map(x=>[x.date,x.employeeName,x.type,Number(x.amount||0),x.reason||""])],"medberi-hr-events.xlsx","События")}
 function exportHrDocumentsXlsx(){saveXlsx([["МёдБери — реестр кадровых документов"],[],["Дата","Сотрудник","Тип документа","Номер","Комментарий / ссылка"],...db.hrDocuments.map(d=>[d.date,d.employeeName,d.type,d.number||"",d.note||""])],"medberi-hr-documents.xlsx","Документы")}
-function exportPayrollXlsx(){saveXlsx([["МёдБери — расчётная ведомость"],["Дата формирования",new Date().toLocaleDateString("ru-RU")],[],["Период","Сотрудник","База, ₽","Премия из табеля, ₽","Премии / доплаты из кадровых событий, ₽","Начислено, ₽","Удержания, ₽","К выплате, ₽","Статус","Дата выплаты"],...db.payrolls.map(p=>[p.month,p.employeeName,p.baseAmount??p.gross,p.timesheetBonus||0,p.eventBonus||0,p.gross,p.deductions||0,p.net,p.paid?"Выплачено":"К выплате",p.paidAt?new Date(p.paidAt).toLocaleDateString("ru-RU"):""])],"medberi-payroll.xlsx","Начисления")}
+function exportPayrollXlsx(){saveXlsx([["МёдБери — расчётная ведомость"],["Дата формирования",new Date().toLocaleDateString("ru-RU")],[],["Период","Сотрудник","Оклад / ставка, ₽","Премия из табеля, ₽","Премии и доплаты, ₽","Районный коэффициент, ₽","Северная надбавка, ₽","Всего начислено, ₽","Детские вычеты, ₽","Личный стандартный вычет, ₽","Вычет по уведомлению ФНС, ₽","НДФЛ основная база, ₽","НДФЛ РК, ₽","Всего НДФЛ, ₽","К выплате, ₽","Статус","Дата выплаты"],...db.payrolls.map(p=>[p.month,p.employeeName,p.baseAmount||0,p.timesheetBonus||0,p.eventBonus||0,p.districtCoefficientAmount||0,p.northernAllowanceAmount||0,p.gross,p.childDeduction||0,p.personalStandardDeduction||0,p.taxNoticeDeduction||0,p.ndflPrimary||0,p.ndflRegional||0,p.ndfl??p.deductions??0,p.net,p.paid?"Выплачено":"К выплате",p.paidAt?new Date(p.paidAt).toLocaleDateString("ru-RU"):""])],"medberi-payroll.xlsx","Начисления")}
 function exportCSV(){downloadCSV([["Название","Артикул","Категория","Единица","Остаток","Минимум","Средняя стоимость","Стоимость остатка"],...db.items.map(x=>[x.name,x.sku,x.cat,x.unit,x.stock,x.min,x.cost,x.stock*x.cost])],"medberi-stock.csv")}
 function downloadCSV(rows,name){const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\n");const a=document.createElement("a"),u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 function exportBackup(){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="medberi-warehouse-backup.json";a.click();URL.revokeObjectURL(u)}
@@ -676,6 +855,7 @@ function normalizeLocalDb(value){
  for(const key of ["items","receipts","moves","orders","expenses","inventories","suppliers","employees","timesheets","payrolls","payments","absences","hrEvents","hrDocuments"]){
   if(!Array.isArray(normalized[key]))normalized[key]=base[key];
  }
+ normalized.payrollSettings={...defaultPayrollSettings(),...(source.payrollSettings||{})};
  return normalized;
 }
 async function configureDesktopVault(){
