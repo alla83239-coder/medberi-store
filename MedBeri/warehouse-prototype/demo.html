@@ -763,9 +763,9 @@ function calculatePayroll(){
   if(employee.payType!=="hourly"&&monthlyNormHours>0)base=Number(employee.rate||0)*Math.min(hours,monthlyNormHours)/monthlyNormHours;
   base=roundMoney(base);
   const timesheetBonus=roundMoney(timesheet.bonus||0);
-  const eventBonus=db.hrEvents.filter(x=>x.employeeId===employee.id&&String(x.date||"").slice(0,7)===month&&["Премия","Доплата"].includes(x.type)).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
-  const eventBonusRounded=roundMoney(eventBonus);
-  const primaryGross=roundMoney(base+timesheetBonus+eventBonusRounded);
+  let eventBonus=db.hrEvents.filter(x=>x.employeeId===employee.id&&String(x.date||"").slice(0,7)===month&&["Премия","Доплата"].includes(x.type)).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  eventBonus=roundMoney(eventBonus);
+  const primaryGross=roundMoney(base+timesheetBonus+eventBonus);
   const coefficient=Number(employee.districtCoefficient)||Number(setting.districtCoefficient)||1;
   const northPct=Number(employee.northAllowancePct??setting.northernAllowancePct)||0;
   const districtAmount=roundMoney(primaryGross*Math.max(0,coefficient-1));
@@ -803,7 +803,7 @@ function calculatePayroll(){
   const net=roundMoney(gross-ndfl);
   calculated.push({
    id:Date.now()+Math.random(),month,employeeId:employee.id,employeeName:employee.name,workLocation:employee.workLocation||setting.region,
-   baseAmount:base,timesheetBonus,eventBonus:eventBonusRounded,gross,taxablePrimaryGross:primaryGross,primaryTaxGross,districtCoefficient:coefficient,
+   baseAmount:base,timesheetBonus,eventBonus,gross,taxablePrimaryGross:primaryGross,primaryTaxGross,districtCoefficient:coefficient,
    districtCoefficientAmount:districtAmount,northernAllowancePct:northPct,northernAllowanceAmount:northernAmount,
    regionalTaxBase:regionalGross,gross,childDeduction,personalStandardDeduction:personalDeduction,
    taxNoticeDeduction:noticeDeduction,taxDeductions:appliedTaxDeductions,
