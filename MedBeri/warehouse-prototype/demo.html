@@ -767,8 +767,7 @@ function calculatePayroll(){
   if(employee.payType!=="hourly"&&monthlyNormHours>0)base=Number(employee.rate||0)*Math.min(hours,monthlyNormHours)/monthlyNormHours;
   base=roundMoney(base);
   const timesheetBonus=roundMoney(timesheet.bonus||0);
-  let eventBonus=db.hrEvents.filter(x=>x.employeeId===employee.id&&String(x.date||"").slice(0,7)===month&&["Премия","Доплата"].includes(x.type)).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
-  eventBonus=roundMoney(eventBonus);
+  const eventBonus=db.hrEvents.filter(x=>x.employeeId===employee.id&&String(x.date||"").slice(0,7)===month&&["Премия","Доплата"].includes(x.type)).reduce((sum,x)=>sum+roundMoney(x.amount),0);
   const primaryGross=roundMoney(base+timesheetBonus+eventBonus);
   const coefficient=Number(employee.districtCoefficient)||Number(setting.districtCoefficient)||1;
   const northPct=Number(employee.northAllowancePct??setting.northernAllowancePct)||0;
