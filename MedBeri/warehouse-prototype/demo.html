@@ -420,6 +420,8 @@ function openEmployee(id){
   <div class="wide"><h3>Налоговые вычеты и льготы</h3></div>
   <label class="field">Налоговый статус<select name="taxStatus"><option value="resident" ${selected("taxStatus","resident")}>Налоговый резидент РФ</option><option value="nonresident" ${selected("taxStatus","nonresident")}>Нерезидент РФ — требуется отдельная настройка</option></select></label>
   <label class="field">Дети для стандартного вычета<textarea name="taxChildrenText" rows="3" placeholder="ФИО | дата рождения ГГГГ-ММ-ДД | группа инвалидности (нет/I/II/III) | очное обучение (да/нет)">${esc(taxChildrenText)}</textarea><span class="muted mini">Одна строка на ребёнка. Очерёдность определяется по дате рождения. Заполняйте только при наличии права и подтверждающих документов.</span></label>
+  <label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="taxChildrenVerified" ${e.taxChildrenVerified?"checked":""} style="width:auto"> Документы на детей проверены</label>
+  <label class="field">Подтверждающие документы на детей<input name="taxChildrenDocument" value="${value("taxChildrenDocument")}" placeholder="Свидетельства о рождении, справка об обучении и т. п."></label>
   <label class="field">Основание двойного вычета<select name="soleParentStatus"><option value="none" ${selected("soleParentStatus","none")}>Нет</option><option value="sole_parent" ${selected("soleParentStatus","sole_parent")}>Единственный родитель по документам</option><option value="double_refusal" ${selected("soleParentStatus","double_refusal")}>Двойной вычет по отказу второго родителя</option></select></label>
   <label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="soleParentConfirmed" ${e.soleParentConfirmed?"checked":""} style="width:auto"> Право проверено, документы получены</label>
   <label class="field">Документ — основание двойного вычета<input name="soleParentDocument" value="${value("soleParentDocument")}" placeholder="Вид, номер и дата документа"></label>
@@ -464,6 +466,7 @@ function openEmployee(id){
   f.northAllowancePct=Number(f.northAllowancePct)||0;
   f.taxStatus=f.taxStatus||"resident";
   f.soleParentConfirmed=!!form.elements.soleParentConfirmed?.checked;
+  f.taxChildrenVerified=!!form.elements.taxChildrenVerified?.checked;
   f.personalStandardDeduction=Number(f.personalStandardDeduction)||0;
   f.personalStandardDeductionVerified=!!form.elements.personalStandardDeductionVerified?.checked;
   f.taxNoticeAmount=Number(f.taxNoticeAmount)||0;
@@ -478,6 +481,7 @@ function openEmployee(id){
   if(f.districtCoefficient!==""&&(!Number.isFinite(f.districtCoefficient)||f.districtCoefficient<1||f.districtCoefficient>3))return alert("Районный коэффициент укажите множителем от 1,00 до 3,00.");
   if(f.northAllowancePct<0||f.northAllowancePct>100)return alert("Проверьте размер процентной надбавки.");
   if(f.taxChildren.some(child=>!/^\d{4}-\d{2}-\d{2}$/.test(child.birthDate)||!["НЕТ","I","II","III"].includes(child.disabilityGroup)))return alert("В строках о детях проверьте дату рождения и группу инвалидности: нет, I, II или III.");
+  if(f.taxChildren.length&&(!f.taxChildrenVerified||!String(f.taxChildrenDocument||"").trim()))return alert("Для детского вычета подтвердите проверку документов и укажите подтверждающие документы.");
   if(f.soleParentStatus!=="none"&&(!f.soleParentConfirmed||!String(f.soleParentDocument||"").trim()))return alert("Для двойного вычета подтвердите проверку права и укажите подтверждающий документ.");
   if(f.soleParentStatus==="sole_parent"&&f.maritalStatus==="married"&&!f.taxMarriageDate)return alert("Для единственного родителя, вступившего в брак, укажите дату регистрации брака.");
   if(f.personalStandardDeduction>0&&(!f.personalStandardDeductionVerified||!String(f.personalStandardDeductionBasis||"").trim()||!String(f.personalStandardDeductionDocument||"").trim()))return alert("Личный стандартный вычет требует подтверждённой категории и документа.");
@@ -674,7 +678,7 @@ function progressiveNDFL(base){
 function regionalNDFL(base){const amount=Math.max(0,Number(base)||0);return taxRound(Math.min(amount,5000000)*.13+Math.max(0,amount-5000000)*.15)}
 function monthTaxablePrimary(p){return Number(p.taxablePrimaryGross??((Number(p.baseAmount)||0)+(Number(p.timesheetBonus)||0)+(Number(p.eventBonus)||0)))||0}
 function childDeductionForMonth(employee,year,month,primaryIncomeYtd){
- if(primaryIncomeYtd>450000)return 0;
+ if(primaryIncomeYtd>450000||!employee.taxChildrenVerified||!String(employee.taxChildrenDocument||"").trim())return 0;
  const children=(Array.isArray(employee.taxChildren)?employee.taxChildren:[]).slice().sort((a,b)=>String(a.birthDate||"").localeCompare(String(b.birthDate||"")));
  let amount=0;
  for(let index=0;index<children.length;index++){
