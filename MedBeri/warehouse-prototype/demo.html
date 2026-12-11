@@ -171,6 +171,19 @@ body[data-role="viewer"] #view button:not([data-page]){display:none!important}bo
   }
 }
 
+
+/* Structured child identity and tax-deduction records */
+#modal-root .tax-children-section{grid-column:1/-1;display:grid;gap:12px}
+#modal-root .tax-children-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#modal-root .tax-child-list{display:grid;gap:12px}
+#modal-root .tax-child-card{border:1px solid #e6d8c2;border-radius:13px;background:#fff;padding:14px;display:grid;gap:12px}
+#modal-root .tax-child-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid #f0e5d4}
+#modal-root .tax-child-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#modal-root .tax-child-fields .wide{grid-column:1/-1}
+#modal-root .tax-child-card .field input,#modal-root .tax-child-card .field select{min-width:0}
+#modal-root .tax-child-empty{padding:16px;border:1px dashed #d9c8aa;border-radius:12px;color:#897966;background:#fffdf8}
+@media(max-width:700px){#modal-root .tax-child-fields{grid-template-columns:minmax(0,1fr)}#modal-root .tax-child-fields .wide{grid-column:1}}
+
 </style></head><body>
 <div id="demo-login-screen">
   <section class="demo-login-card">
@@ -360,7 +373,26 @@ function openEmployee(id){
  const documentRows=docs.map(d=>'<tr><td>'+esc(d.name)+'</td><td>'+esc(d.mime||"—")+'</td><td>'+Math.ceil((Number(d.size)||0)/1024)+' КБ</td><td>'+esc(d.addedAt||"—")+'</td><td><button class="btn secondary" type="button" onclick="downloadEmployeeDocument('+e.id+','+d.id+')">Скачать</button> <button class="btn secondary" type="button" onclick="removeEmployeeDocument('+e.id+','+d.id+')">Удалить</button></td></tr>').join("");
  const value=(key)=>esc(e[key]??"");
  const familyText=(e.familyMembers||[]).map(member=>[member.relation||"",member.name||"",member.birthDate||"",member.dependent?"да":"нет"].join(" | ")).join("\n");
- const taxChildrenText=(e.taxChildren||[]).map(child=>[child.name||"",child.birthDate||"",child.disabilityGroup||"нет",child.fullTimeStudent?"да":"нет"].join(" | ")).join("\n");
+
+ const renderTaxChild=(child,index)=>{
+  const disability=String(child.disabilityGroup||"НЕТ").toUpperCase();
+  const docType=child.documentType||"birth_certificate";
+  return '<article class="tax-child-card" data-tax-child-row>'+
+   '<div class="tax-child-card-head"><b data-tax-child-title>Ребёнок '+(index+1)+'</b><button class="btn secondary" type="button" data-remove-tax-child>Удалить ребёнка</button></div>'+
+   '<div class="tax-child-fields">'+
+   '<label class="field">ФИО ребёнка *<input data-tax-child-field="name" value="'+esc(child.name||"")+'" placeholder="Фамилия, имя, отчество"></label>'+
+   '<label class="field">Дата рождения *<input data-tax-child-field="birthDate" type="date" value="'+esc(child.birthDate||"")+'"></label>'+
+   '<label class="field">Группа инвалидности<select data-tax-child-field="disabilityGroup"><option value="НЕТ" '+(disability==="НЕТ"?"selected":"")+'>Нет</option><option value="I" '+(disability==="I"?"selected":"")+'>I группа</option><option value="II" '+(disability==="II"?"selected":"")+'>II группа</option><option value="III" '+(disability==="III"?"selected":"")+'>III группа</option></select></label>'+
+   '<label class="field" style="display:flex;align-items:center;gap:8px"><input data-tax-child-field="fullTimeStudent" type="checkbox" '+(child.fullTimeStudent?"checked":"")+' style="width:auto"> Очное обучение</label>'+
+   '<label class="field">Документ<select data-tax-child-field="documentType"><option value="birth_certificate" '+(docType==="birth_certificate"?"selected":"")+'>Свидетельство о рождении</option><option value="passport" '+(docType==="passport"?"selected":"")+'>Паспорт</option></select></label>'+
+   '<label class="field">Серия документа<input data-tax-child-field="documentSeries" value="'+esc(child.documentSeries||"")+'" placeholder="Серия"></label>'+
+   '<label class="field">Номер документа *<input data-tax-child-field="documentNumber" value="'+esc(child.documentNumber||"")+'" placeholder="Номер"></label>'+
+   '<label class="field">Дата выдачи<input data-tax-child-field="documentIssueDate" type="date" value="'+esc(child.documentIssueDate||"")+'"></label>'+
+   '<label class="field wide">Кем выдан документ<input data-tax-child-field="documentIssuedBy" value="'+esc(child.documentIssuedBy||"")+'" placeholder="Орган ЗАГС / подразделение МВД"></label>'+
+   '<label class="field wide">СНИЛС ребёнка<input data-tax-child-field="snils" inputmode="numeric" maxlength="14" value="'+esc(child.snils||"")+'" placeholder="000-000-000 00"></label>'+
+   '</div></article>';
+ };
+ const taxChildrenMarkup=(Array.isArray(e.taxChildren)?e.taxChildren:[]).map((child,index)=>renderTaxChild(child,index)).join("")||'<div class="tax-child-empty" id="tax-children-empty">Дети пока не добавлены. Нажмите «Добавить ребёнка», чтобы создать отдельную карточку.</div>';
  const workingDays=Array.isArray(e.workdays)?e.workdays:[1,2,3,4,5];
  const weekdays=[[1,"Пн"],[2,"Вт"],[3,"Ср"],[4,"Чт"],[5,"Пт"],[6,"Сб"],[7,"Вс"]];
  const workdayControls=weekdays.map(([day,label])=>'<label class="field" style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="workdays" value="'+day+'" '+(workingDays.includes(day)?"checked":"")+' style="width:auto"> '+label+'</label>').join("");
@@ -419,7 +451,12 @@ function openEmployee(id){
   <label class="field">Северная надбавка, %<input name="northAllowancePct" type="number" min="0" max="100" step=".1" value="${Number(e.northAllowancePct??db.payrollSettings?.northernAllowancePct)||0}"></label>
   <div class="wide"><h3>Налоговые вычеты и льготы</h3></div>
   <label class="field">Налоговый статус<select name="taxStatus"><option value="resident" ${selected("taxStatus","resident")}>Налоговый резидент РФ</option><option value="nonresident" ${selected("taxStatus","nonresident")}>Нерезидент РФ — требуется отдельная настройка</option></select></label>
-  <label class="field">Дети для стандартного вычета<textarea name="taxChildrenText" rows="3" placeholder="ФИО | дата рождения ГГГГ-ММ-ДД | группа инвалидности (нет/I/II/III) | очное обучение (да/нет)">${esc(taxChildrenText)}</textarea><span class="muted mini">Одна строка на ребёнка. Очерёдность определяется по дате рождения. Заполняйте только при наличии права и подтверждающих документов.</span></label>
+  <div class="tax-children-section">
+   <div class="tax-children-toolbar"><div><b>Дети для стандартного вычета</b><div class="muted mini">Каждый ребёнок заполняется отдельно. Очерёдность вычета определяется по дате рождения.</div></div><button class="btn secondary" id="add-tax-child" type="button">＋ Добавить ребёнка</button></div>
+   <div class="tax-child-list" id="tax-children-list">${taxChildrenMarkup}</div>
+   <label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="taxChildrenVerified" ${e.taxChildrenVerified?"checked":""} style="width:auto"> Документы на каждого ребёнка проверены</label>
+   <label class="field">Дополнительные подтверждающие документы<input name="taxChildrenDocument" value="${value("taxChildrenDocument")}" placeholder="Например, справка об очном обучении или инвалидности"></label>
+  </div>
   <label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="taxChildrenVerified" ${e.taxChildrenVerified?"checked":""} style="width:auto"> Документы на детей проверены</label>
   <label class="field">Подтверждающие документы на детей<input name="taxChildrenDocument" value="${value("taxChildrenDocument")}" placeholder="Свидетельства о рождении, справка об обучении и т. п."></label>
   <label class="field">Основание двойного вычета<select name="soleParentStatus"><option value="none" ${selected("soleParentStatus","none")}>Нет</option><option value="sole_parent" ${selected("soleParentStatus","sole_parent")}>Единственный родитель по документам</option><option value="double_refusal" ${selected("soleParentStatus","double_refusal")}>Двойной вычет по отказу второго родителя</option></select></label>
@@ -446,6 +483,22 @@ function openEmployee(id){
   <div class="wide notice">${isDesktop?"Конфиденциальные сведения и вложения сохраняются в зашифрованной базе на этом компьютере.":"Это публичная демонстрация в браузере. Не вводите реальные паспортные данные, СНИЛС, ИНН или семейные сведения."}</div>
   <div class="wide actions"><button class="btn" type="submit">Сохранить карточку</button><button class="btn secondary" type="button" onclick="closeModal()">Отмена</button></div>
  </form>`);
+ const childList=document.getElementById("tax-children-list");
+ document.getElementById("add-tax-child").addEventListener("click",()=>{
+  document.getElementById("tax-children-empty")?.remove();
+  const count=childList.querySelectorAll("[data-tax-child-row]").length;
+  childList.insertAdjacentHTML("beforeend",renderTaxChild({},count));
+ });
+ childList.addEventListener("click",event=>{
+  const button=event.target.closest("[data-remove-tax-child]");
+  if(!button)return;
+  button.closest("[data-tax-child-row]")?.remove();
+  childList.querySelectorAll("[data-tax-child-row]").forEach((row,index)=>{
+   const title=row.querySelector("[data-tax-child-title]");
+   if(title)title.textContent="Ребёнок "+(index+1);
+  });
+  if(!childList.querySelector("[data-tax-child-row]"))childList.innerHTML='<div class="tax-child-empty" id="tax-children-empty">Дети пока не добавлены. Нажмите «Добавить ребёнка», чтобы создать отдельную карточку.</div>';
+ });
  document.getElementById("employee-form").onsubmit=async ev=>{
   ev.preventDefault();
   const form=ev.target;
@@ -470,18 +523,29 @@ function openEmployee(id){
   f.personalStandardDeduction=Number(f.personalStandardDeduction)||0;
   f.personalStandardDeductionVerified=!!form.elements.personalStandardDeductionVerified?.checked;
   f.taxNoticeAmount=Number(f.taxNoticeAmount)||0;
-  f.taxChildren=String(f.taxChildrenText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
-   const parts=line.split("|").map(part=>part.trim());
-   return {name:parts[0]||"",birthDate:parts[1]||"",disabilityGroup:(parts[2]||"нет").toUpperCase(),fullTimeStudent:/^(да|yes|true|1)$/i.test(parts[3]||"")};
-  });
-  delete f.taxChildrenText;
+  f.taxChildren=Array.from(form.querySelectorAll("[data-tax-child-row]")).map(row=>{
+   const read=name=>row.querySelector('[data-tax-child-field="'+name+'"]');
+   const get=name=>read(name)?.value?.trim()||"";
+   const snils=get("snils").replace(/\D/g,"");
+   return {
+    name:get("name"),birthDate:get("birthDate"),
+    disabilityGroup:get("disabilityGroup")||"НЕТ",
+    fullTimeStudent:!!read("fullTimeStudent")?.checked,
+    documentType:get("documentType"),documentSeries:get("documentSeries"),
+    documentNumber:get("documentNumber"),documentIssueDate:get("documentIssueDate"),
+    documentIssuedBy:get("documentIssuedBy"),snils
+   };
+  }).filter(child=>Object.values(child).some(value=>value!==""&&value!==false));
+
   f.active=f.active==="true";
   if(f.hireDate&&f.dismissalDate&&f.dismissalDate<f.hireDate)return alert("Дата увольнения не может быть раньше даты приёма.");
   if(f.personnelNo&&db.employees.some(x=>x.id!==e.id&&x.personnelNo===f.personnelNo))return alert("Такой табельный номер уже используется.");
   if(f.districtCoefficient!==""&&(!Number.isFinite(f.districtCoefficient)||f.districtCoefficient<1||f.districtCoefficient>3))return alert("Районный коэффициент укажите множителем от 1,00 до 3,00.");
   if(f.northAllowancePct<0||f.northAllowancePct>100)return alert("Проверьте размер процентной надбавки.");
-  if(f.taxChildren.some(child=>!/^\d{4}-\d{2}-\d{2}$/.test(child.birthDate)||!["НЕТ","I","II","III"].includes(child.disabilityGroup)))return alert("В строках о детях проверьте дату рождения и группу инвалидности: нет, I, II или III.");
-  if(f.taxChildren.length&&(!f.taxChildrenVerified||!String(f.taxChildrenDocument||"").trim()))return alert("Для детского вычета подтвердите проверку документов и укажите подтверждающие документы.");
+  if(f.taxChildren.some(child=>!child.name||!/^\d{4}-\d{2}-\d{2}$/.test(child.birthDate)||!["НЕТ","I","II","III"].includes(child.disabilityGroup)))return alert("Для каждого ребёнка укажите ФИО, дату рождения и корректную группу инвалидности.");
+  if(f.taxChildren.some(child=>child.snils&&!/^\d{11}$/.test(child.snils)))return alert("СНИЛС ребёнка должен содержать 11 цифр.");
+  if(f.taxChildrenVerified&&f.taxChildren.some(child=>!child.documentType||!String(child.documentNumber||"").trim()))return alert("Для подтверждения документов заполните вид и номер документа каждого ребёнка.");
+
   if(f.soleParentStatus!=="none"&&(!f.soleParentConfirmed||!String(f.soleParentDocument||"").trim()))return alert("Для двойного вычета подтвердите проверку права и укажите подтверждающий документ.");
   if(f.soleParentStatus==="sole_parent"&&f.maritalStatus==="married"&&!f.taxMarriageDate)return alert("Для единственного родителя, вступившего в брак, укажите дату регистрации брака.");
   if(f.personalStandardDeduction>0&&(!f.personalStandardDeductionVerified||!String(f.personalStandardDeductionBasis||"").trim()||!String(f.personalStandardDeductionDocument||"").trim()))return alert("Личный стандартный вычет требует подтверждённой категории и документа.");
@@ -678,7 +742,7 @@ function progressiveNDFL(base){
 function regionalNDFL(base){const amount=Math.max(0,Number(base)||0);return taxRound(Math.min(amount,5000000)*.13+Math.max(0,amount-5000000)*.15)}
 function monthTaxablePrimary(p){return Number(p.taxablePrimaryGross??((Number(p.baseAmount)||0)+(Number(p.timesheetBonus)||0)+(Number(p.eventBonus)||0)))||0}
 function childDeductionForMonth(employee,year,month,primaryIncomeYtd){
- if(primaryIncomeYtd>450000||!employee.taxChildrenVerified||!String(employee.taxChildrenDocument||"").trim())return 0;
+ if(primaryIncomeYtd>450000||!employee.taxChildrenVerified||!Array.isArray(employee.taxChildren)||!employee.taxChildren.length||employee.taxChildren.some(child=>!child.documentType||!String(child.documentNumber||"").trim()))return 0;
  const children=(Array.isArray(employee.taxChildren)?employee.taxChildren:[]).slice().sort((a,b)=>String(a.birthDate||"").localeCompare(String(b.birthDate||"")));
  let amount=0;
  for(let index=0;index<children.length;index++){
