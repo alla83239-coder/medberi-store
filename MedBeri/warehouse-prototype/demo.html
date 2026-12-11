@@ -521,8 +521,19 @@ function removeEmployeeDocument(employeeId,documentId){
 function timesheet(selectedMonth){
  const month=selectedMonth||new Date().toISOString().slice(0,7);
  const staff=db.employees.filter(e=>e.active!==false);
- document.getElementById("view").innerHTML='<div class="section-head"><h2>Учёт рабочего времени</h2><div class="actions"><label class="field">Период<input id="ts-month" type="month" value="'+esc(month)+'"></label><button class="btn secondary" onclick="exportTimesheetXlsx('+JSON.stringify(month)+')">Скачать табель Excel</button></div></div><div class="notice">Ежедневные отметки хранятся в табеле и суммируются в месячные часы. Это оперативный учёт рабочего времени, а не утверждённый производственный календарь: графики смен, праздничные нормы и юридический расчёт отсутствий требуют отдельной настройки.</div>'+(staff.length?'<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Тип оплаты</th><th>Рабочих дней</th><th>Часы за месяц</th><th>Премия, ₽</th><th>Комментарий</th><th></th></tr></thead><tbody>'+staff.map(e=>{const t=db.timesheets.find(x=>x.employeeId===e.id&&x.month===month)||{};const days=Array.isArray(t.days)?t.days:[];return '<tr><td><b>'+esc(e.name)+'</b></td><td>'+(e.payType==="hourly"?"Почасовая":"Оклад")+'</td><td>'+days.filter(d=>d.status==="worked").length+'</td><td>'+(Number(t.hours)||0)+'</td><td>'+(t.bonus?money(t.bonus):"—")+'</td><td>'+esc(t.note||"")+'</td><td><button class="btn secondary" onclick="editTimesheet('+e.id+','+JSON.stringify(month)+')">Открыть табель</button></td></tr>'}).join("")+'</tbody></table></div>':'<div class="card empty">Сначала добавьте сотрудников в разделе «Сотрудники».</div>');
- document.getElementById("ts-month").onchange=event=>timesheet(event.target.value);
+ document.getElementById("view").innerHTML='<div class="section-head"><h2>Учёт рабочего времени</h2><div class="actions"><label class="field">Период<input id="ts-month" type="month" value="'+esc(month)+'"></label><button class="btn secondary" id="ts-export" type="button">Скачать табель Excel</button></div></div><div class="notice">Ежедневные отметки хранятся в табеле и суммируются в месячные часы. Это оперативный учёт рабочего времени, а не утверждённый производственный календарь: графики смен, праздничные нормы и юридический расчёт отсутствий требуют отдельной настройки.</div>'+(staff.length?'<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Тип оплаты</th><th>Рабочих дней</th><th>Часы за месяц</th><th>Премия, ₽</th><th>Комментарий</th><th></th></tr></thead><tbody>'+staff.map(e=>{const t=db.timesheets.find(x=>x.employeeId===e.id&&x.month===month)||{};const days=Array.isArray(t.days)?t.days:[];return '<tr><td><b>'+esc(e.name)+'</b></td><td>'+(e.payType==="hourly"?"Почасовая":"Оклад")+'</td><td>'+days.filter(d=>d.status==="worked").length+'</td><td>'+(Number(t.hours)||0)+'</td><td>'+(t.bonus?money(t.bonus):"—")+'</td><td>'+esc(t.note||"")+'</td><td><button class="btn secondary" type="button" data-open-timesheet="'+e.id+'" data-month="'+esc(month)+'">Открыть табель</button></td></tr>'}).join("")+'</tbody></table></div>':'<div class="card empty">Сначала добавьте сотрудников в разделе «Сотрудники».</div>');
+ const periodInput=document.getElementById("ts-month");
+ periodInput.addEventListener("change",event=>{
+  const selected=event.currentTarget.value;
+  if(/^\\d{4}-(0[1-9]|1[0-2])$/.test(selected))timesheet(selected);
+ });
+ document.getElementById("ts-export").addEventListener("click",()=>{
+  const selected=periodInput.value;
+  if(/^\\d{4}-(0[1-9]|1[0-2])$/.test(selected))exportTimesheetXlsx(selected);
+ });
+ document.querySelectorAll("[data-open-timesheet]").forEach(button=>{
+  button.addEventListener("click",()=>editTimesheet(Number(button.dataset.openTimesheet),button.dataset.month));
+ });
 }
 function editTimesheet(id,selectedMonth){
  if(!requireDemoWrite())return;
