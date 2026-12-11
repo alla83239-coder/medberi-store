@@ -525,11 +525,11 @@ function timesheet(selectedMonth){
  const periodInput=document.getElementById("ts-month");
  periodInput.addEventListener("change",event=>{
   const selected=event.currentTarget.value;
-  if(/^\\d{4}-(0[1-9]|1[0-2])$/.test(selected))timesheet(selected);
+  if(/^\d{4}-(0[1-9]|1[0-2])$/.test(selected))timesheet(selected);
  });
  document.getElementById("ts-export").addEventListener("click",()=>{
   const selected=periodInput.value;
-  if(/^\\d{4}-(0[1-9]|1[0-2])$/.test(selected))exportTimesheetXlsx(selected);
+  if(/^\d{4}-(0[1-9]|1[0-2])$/.test(selected))exportTimesheetXlsx(selected);
  });
  document.querySelectorAll("[data-open-timesheet]").forEach(button=>{
   button.addEventListener("click",()=>editTimesheet(Number(button.dataset.openTimesheet),button.dataset.month));
